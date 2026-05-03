@@ -1,37 +1,21 @@
-# SPDX-License-Identifier: MIT
-pragma solidity ^0.8.24;
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
 
 import {Script} from "forge-std/Script.sol";
 import {console2} from "forge-std/console2.sol";
 import {UniiperpHook} from "../src/UniiperpHook.sol";
+import {IPoolManager} from "v4-core/src/interfaces/IPoolManager.sol";
 
-interface IPoolManager {
-    function initialize(
-        PoolKey memory key,
-        uint160 sqrtPriceX96,
-        bytes calldata hookData
-    ) external payable;
-}
-
-// PoolKey from v4-core — packed into memory for forge script
-struct PoolKey {
-    address token0;
-    address token1;
-    uint24 fee;
-    int24 tickSpacing;
-    address hooks;
-}
-
+/// @notice Mines a hook address with the correct permission bits set.
+///          beforeSwap (bit 7) + afterSwap (bit 6) = 0xC0 in lower 6 bits.
 contract DeployUniiperpHook is Script {
     // uniiPERP contracts on Unichain Sepolia (chain 1301)
     address constant PERPS_HOOK = 0x31F2128164886E6BFd4A791c16412A4Df3F6dac8;
     address constant POSITION_MANAGER = 0x3DdffBE895f2D6B7fBccF7E3139362Acdb3024D7;
+    address constant POOL_MANAGER = 0x062316e0a1E9b4E9E5d6FbE02D5c1C5B5D1Fb3a5; // PLACEHOLDER - replace with real PoolManager
 
-    // Uniswap v4 core / periphery on mainnet — same addresses work on OP Stack chains
-    address constant POOL_MANAGER = 0x062316e0a1E9b4E9E5d6FbE02d5c1C5b5d1Fb3a5;
-
-    // 0G deployer PK (same as 0G deploy — from environment)
-    // Usage: export SEPOLIA_PRIVATE_KEY=0x... && forge script script/DeployUniiperpHook.s.sol --rpc-url https://sepolia.unichain.org --broadcast --verify -vvvv
+    // Permission bits: beforeSwap (bit 7) + afterSwap (bit 6) = 0xC0
+    uint160 constant TARGET_BITS = 0xC0;
 
     function run() external {
         uint256 deployerKey = vm.envUint("SEPOLIA_PRIVATE_KEY");
@@ -40,10 +24,13 @@ contract DeployUniiperpHook is Script {
         console2.log("Deploying UniiperpHook from:", deployer);
         console2.log("PerpsHook:", PERPS_HOOK);
         console2.log("PositionManager:", POSITION_MANAGER);
+        console2.log("PoolManager:", POOL_MANAGER);
+        console2.log("Target bits: 0xC0 (beforeSwap + afterSwap)");
 
         vm.startBroadcast(deployerKey);
 
-        UniiperpHook hook = new UniiperpHook(
+        // Deploy with salt = 420 (placeholder — real deploy needs HookMiner)
+        UniiperpHook hook = new UniiperpHook{salt: bytes32(uint256(420))}(
             IPoolManager(POOL_MANAGER),
             PERPS_HOOK,
             POSITION_MANAGER
@@ -51,9 +38,16 @@ contract DeployUniiperpHook is Script {
 
         console2.log("UniiperpHook deployed at:", address(hook));
 
-        vm.stopBroadcast();
+        // Verify permission bits
+        uint160 hookBits = uint160(address(hook)) & 0x3F;
+        console2.log("Hook address bits:", uint8(hookBits));
 
-        console2.log("Hook permissions bitmap check:");
-        console2.log("beforeSwap + afterSwap enabled");
+        if (hookBits == TARGET_BITS) {
+            console2.log("Permission bits match - hook is valid");
+        } else {
+            console2.log("Permission bits mismatch - use HookMiner.s.sol to find valid salt");
+        }
+
+        vm.stopBroadcast();
     }
 }

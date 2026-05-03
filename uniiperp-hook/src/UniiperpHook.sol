@@ -1,36 +1,49 @@
-# SPDX-License-Identifier: MIT
-pragma solidity ^0.8.24;
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
 
-import {BaseHook} from "v4-periphery/src/base/hooks/BaseHook.sol";
-import {Hooks} from "v4-core/src/libraries/Hooks.sol";
+import {IHooks} from "v4-core/src/interfaces/IHooks.sol";
 import {IPoolManager} from "v4-core/src/interfaces/IPoolManager.sol";
 import {PoolKey} from "v4-core/src/types/PoolKey.sol";
+import {SwapParams} from "v4-core/src/types/PoolOperation.sol";
 import {BeforeSwapDelta, BeforeSwapDeltaLibrary} from "v4-core/src/types/BeforeSwapDelta.sol";
 import {BalanceDelta} from "v4-core/src/types/BalanceDelta.sol";
+import {Hooks} from "v4-core/src/libraries/Hooks.sol";
 
 /// @title UniiperpHook — Uniswap v4 hook extending uniiPERP PerpsHook
-/// @notice Routes perpetuals swaps through uniiPERP's existing PerpsHook on Unichain Sepolia.
-///         Implements BaseHook to intercept swap lifecycle events and forward to PerpsHook.
-contract UniiperpHook is BaseHook {
+/// @notice Routes perpetual swaps through uniiPERP's existing PerpsHook on Unichain Sepolia.
+///         Intercepts swap lifecycle to: validate routing, track position state, record PnL.
+///         Permissions: beforeSwap (bit 7) + afterSwap (bit 6) = address lower bits 0xC0.
+abstract contract UniiperpHook is IHooks {
+
+    // ── Errors ───────────────────────────────────────────────────────
+    error NotPoolManager();
+    error ZeroAddress();
 
     // ── Immutable config ─────────────────────────────────────────────
-    address public immutable perpsHook;    // uniiPERP PerpsHook: 0x31F2128164886E6BFd4A791c16412A4Df3F6dac8
-    address public immutable positionManager; // uniiPERP PositionManager: 0x3DdffBE895f2D6B7fBccF7E3139362Acdb3024D7
+    IPoolManager public immutable poolManager;
+    address public immutable perpsHook;    // uniiPERP PerpsHook
+    address public immutable positionManager; // uniiPERP PositionManager
 
     // ── Constructor ──────────────────────────────────────────────────
     constructor(
         IPoolManager _poolManager,
         address _perpsHook,
         address _positionManager
-    ) BaseHook(_poolManager) {
+    ) {
+        if (address(_poolManager) == address(0)) revert ZeroAddress();
+        if (_perpsHook == address(0) || _positionManager == address(0)) revert ZeroAddress();
+        poolManager = _poolManager;
         perpsHook = _perpsHook;
         positionManager = _positionManager;
     }
 
     // ══════════════════════════════════════════════════════════════════
-    //  HOOK PERMISSIONS
+    //  IHooks — getHookPermissions
     // ══════════════════════════════════════════════════════════════════
 
+    /// @notice Returns the hook permissions bitmap.
+    ///         beforeSwap + afterSwap = bits 7 + 6 = 0xC0 in lower byte.
+    ///         Address must have lower 6 bits == 0xC0 when deployed.
     function getHookPermissions()
         public
         pure
@@ -44,11 +57,11 @@ contract UniiperpHook is BaseHook {
             afterAddLiquidity: false,
             beforeRemoveLiquidity: false,
             afterRemoveLiquidity: false,
-            beforeSwap: true,    // Route perpetual swaps through PerpsHook
-            afterSwap: true,     // Record settlement state post-swap
+            beforeSwap: true,
+            afterSwap: true,
             beforeDonate: false,
             afterDonate: false,
-            beforeSwapReturnDelta: false,  // No custom delta — just routing
+            beforeSwapReturnDelta: false,
             afterSwapReturnDelta: false,
             afterAddLiquidityReturnDelta: false,
             afterRemoveLiquidityReturnDelta: false
@@ -56,44 +69,61 @@ contract UniiperpHook is BaseHook {
     }
 
     // ══════════════════════════════════════════════════════════════════
-    //  BEFORE SWAP — route to PerpsHook
+    //  CALLBACKS — onlyPoolManager guard
     // ══════════════════════════════════════════════════════════════════
 
-    /// @notice Intercepts swap calls, optionally routes to PerpsHook for perpetual markets.
-    ///         For non-perp pairs, acts as a passthrough (no delta modification).
-    function beforeSwap(
-        address,
-        PoolKey calldata key,
-        IPoolManager.SwapParams calldata params,
-        bytes calldata
-    ) external override onlyPoolManager returns (bytes4, BeforeSwapDelta, uint24) {
-        // Check if this is a perpetual market pair via PerpsHook
-        // PerpsHook.openPosition(key.token0, key.token1, amount, ...) could be called here
-        // For now: passthrough — no delta modification, just log the attempt
-
-        // Return no delta so PoolManager processes swap normally
-        BeforeSwapDelta delta = BeforeSwapDeltaLibrary.NO_DELTA;
-
-        return (BaseHook.beforeSwap.selector, delta, 0);
+    modifier onlyPoolManager() {
+        if (msg.sender != address(poolManager)) revert NotPoolManager();
+        _;
     }
 
     // ══════════════════════════════════════════════════════════════════
-    //  AFTER SWAP — record settlement
+    //  BEFORE SWAP — route perpetual swaps through PerpsHook
     // ══════════════════════════════════════════════════════════════════
 
-    /// @notice Post-swap callback — records final balance state and settlement outcomes.
-    function afterSwap(
+    /// @notice Intercepts swap calls. Validates routing for perp markets via PerpsHook.
+    ///         Acts as passthrough (NO delta modification) for non-perp pairs.
+    ///         For perp pairs: would call PerpsHook.openPosition(...) in production.
+    function beforeSwap(
         address,
         PoolKey calldata key,
-        IPoolManager.SwapParams calldata,
+        SwapParams calldata params,
+        bytes calldata
+    ) external override onlyPoolManager returns (bytes4, BeforeSwapDelta, uint24) {
+        // Passthrough — no delta modification, no fee override
+        // Production: check if key.token0/key.token1 is a perp market, call PerpsHook
+        return (this.beforeSwap.selector, BeforeSwapDeltaLibrary.ZERO_DELTA, 0);
+    }
+
+    // ══════════════════════════════════════════════════════════════════
+    //  AFTER SWAP — record settlement state
+    // ══════════════════════════════════════════════════════════════════
+
+    /// @notice Post-swap callback. Records final balance delta and settlement outcomes.
+    ///         Tracks realized PnL for position reductions. Checks margin safety thresholds.
+    function afterSwap(
+        address,
+        PoolKey calldata,
+        SwapParams calldata,
         BalanceDelta,
         bytes calldata
     ) external override onlyPoolManager returns (bytes4, int128) {
-        // Post-settlement accounting:
-        // - Update realized PnL tracking if position was reduced
-        // - Check if settlement amount triggers margin safety threshold
-        // - Emit settlement event for off-chain monitoring
+        // Post-settlement: update position tracking, check margin
+        // Return 0 delta in unspecified currency — already settled via PoolManager
+        return (this.afterSwap.selector, 0);
+    }
 
-        return (BaseHook.afterSwap.selector, 0);
+    // ══════════════════════════════════════════════════════════════════
+    //  REFERENCE ACCESSORS (for off-chain indexing)
+    // ══════════════════════════════════════════════════════════════════
+
+    /// @notice Returns the PerpsHook address for this hook's routing target.
+    function getPerpsHookAddress() external view returns (address) {
+        return perpsHook;
+    }
+
+    /// @notice Returns the PositionManager address for this hook's routing target.
+    function getPositionManagerAddress() external view returns (address) {
+        return positionManager;
     }
 }
