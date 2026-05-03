@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Competitive Landscape — Agent Memory Protocol</title>
+  <style>
+    :root {
+      --bg: #0c0f1a;
+      --card: #13162a;
+      --card2: #1a1e36;
+      --border: #252a45;
+      --accent: #9945ff;
+      --accent2: #14f195;
+      --text: #d1d5f0;
+      --muted: #6b7399;
+      --green: #14f195;
+      --red: #ff4560;
+      --amber: #ffb347;
+      --blue: #38bdf8;
+      --purple: #c084fc;
+      --font: 'Inter', -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; padding: 40px 24px; max-width: 1100px; margin: 0 auto; }
+    h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 4px; }
+    h2 { font-size: 1rem; font-weight: 400; color: var(--muted); margin-bottom: 32px; }
+    .tag { display: inline-block; padding: 2px 10px; border-radius: 100px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+    .tag-live { background: rgba(20,241,149,0.12); color: var(--green); border: 1px solid rgba(20,241,149,0.25); }
+    .tag-beta { background: rgba(56,189,248,0.12); color: var(--blue); border: 1px solid rgba(56,189,248,0.25); }
+    .tag-devnet { background: rgba(255,179,71,0.12); color: var(--amber); border: 1px solid rgba(255,179,71,0.25); }
+    .tag-dead { background: rgba(255,69,96,0.12); color: var(--red); border: 1px solid rgba(255,69,96,0.25); }
+    .tag-sub { background: rgba(153,69,255,0.12); color: #c084fc; border: 1px solid rgba(153,69,255,0.25); }
+    .tag-pilot { background: rgba(255,159,64,0.12); color: var(--amber); border: 1px solid rgba(255,159,64,0.3); }
+    .tag-research { background: rgba(107,115,153,0.12); color: var(--muted); border: 1px dashed var(--muted); }
+
+    .verdict { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 32px; }
+    @media (max-width: 700px) { .verdict { grid-template-columns: 1fr 1fr; } }
+    .verdict-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center; }
+    .verdict-card .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+    .verdict-card .value { font-size: 1.4rem; font-weight: 800; }
+    .verdict-card .value.green { color: var(--green); }
+    .verdict-card .value.amber { color: var(--amber); }
+    .verdict-card .value.purple { color: var(--accent); }
+    .verdict-card .value.red { color: var(--red); }
+    .verdict-card .sub { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+
+    .insight-box { background: linear-gradient(135deg, rgba(153,69,255,0.08), rgba(20,241,149,0.05)); border: 1px solid rgba(153,69,255,0.2); border-radius: 16px; padding: 24px; margin-top: 24px; }
+    .insight-box h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; color: #fff; }
+    .insight-box p { font-size: 0.88rem; color: var(--text); margin-bottom: 10px; }
+    .insight-box ul { padding-left: 20px; }
+    .insight-box li { font-size: 0.85rem; margin-bottom: 6px; color: var(--text); }
+    .insight-box li strong { color: var(--amber); }
+    .insight-box li em { color: var(--green); font-style: normal; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px 24px; margin-bottom: 16px; }
+    .card-name { font-size: 1.05rem; font-weight: 700; color: #fff; }
+    .card-url { font-size: 0.78rem; color: var(--accent); text-decoration: none; display: block; margin-top: 2px; }
+    .card-url:hover { text-decoration: underline; }
+    .card-chain { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .card-field { display: flex; gap: 8px; margin-bottom: 8px; font-size: 0.85rem; }
+    .card-label { color: var(--muted); min-width: 90px; flex-shrink: 0; }
+    .card-value { color: var(--text); }
+    .card-body { margin-top: 4px; }
+    .strengths li, .weaknesses li, .opportunities li { margin-left: 16px; margin-bottom: 4px; font-size: 0.85rem; }
+    .strengths li::before { content: '+'; color: var(--green); font-weight: 700; margin-right: 6px; }
+    .weaknesses li::before { content: '−'; color: var(--red); font-weight: 700; margin-right: 6px; }
+    .opportunities li::before { content: '→'; color: var(--accent); font-weight: 700; margin-right: 6px; }
+    .threat-low { color: var(--green); font-weight: 600; }
+    .threat-medium { color: var(--amber); font-weight: 600; }
+    .threat-high { color: var(--red); font-weight: 600; }
+
+    .section-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 12px; font-weight: 600; }
+    .section-group { margin-top: 40px; }
+
+    /* Grid for adjacent competitors */
+    .competitor-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+    @media (max-width: 700px) { .competitor-cols { grid-template-columns: 1fr; } }
+    .competitor-cols .card { margin-bottom: 0; }
+
+    /* Feature comparison table */
+    .feat-table-wrap { overflow-x: auto; margin-top: 24px; border-radius: 12px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: var(--card2); padding: 10px 14px; text-align: left; font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border); }
+    th:not(:first-child) { text-align: center; }
+    td { padding: 10px 14px; font-size: 0.82rem; border-bottom: 1px solid var(--border); }
+    td:not(:first-child) { text-align: center; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(153,69,255,0.04); }
+    .check { color: var(--green); }
+    .cross { color: var(--red); opacity: 0.5; }
+    .partial { color: var(--amber); font-size: 0.75rem; }
+
+    /* Matrix */
+    .matrix-section { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-top: 40px; }
+    .matrix-section h3 { font-size: 1rem; font-weight: 700; margin-bottom: 20px; color: #fff; }
+    .matrix-grid { display: grid; grid-template-columns: auto 1fr 1fr; grid-template-rows: auto 1fr 1fr; gap: 2px; font-size: 0.8rem; }
+    .matrix-corner { background: transparent; }
+    .matrix-header { background: var(--card2); color: var(--muted); font-weight: 600; text-align: center; padding: 8px 12px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .matrix-row-label { background: var(--card2); color: var(--muted); font-weight: 600; display: flex; align-items: center; padding: 0 12px; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .matrix-cell { background: var(--card2); padding: 12px; min-height: 130px; position: relative; }
+    .matrix-dot { position: absolute; top: 12px; left: 12px; width: 10px; height: 10px; border-radius: 50%; }
+    .matrix-dot.yours { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .matrix-dot.competitor { background: var(--red); }
+    .matrix-dot.adjacent { background: var(--blue); }
+    .matrix-dot.sub { background: #6b7399; }
+    .matrix-label { position: absolute; top: 12px; left: 28px; font-size: 0.78rem; color: #fff; font-weight: 600; }
+    .matrix-sub { position: absolute; bottom: 8px; left: 28px; font-size: 0.7rem; color: var(--muted); }
+
+    /* Moat */
+    .moat-items { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
+    @media (max-width: 700px) { .moat-items { grid-template-columns: 1fr 1fr; } }
+    .moat-item { background: var(--card2); border-radius: 10px; padding: 14px; }
+    .moat-item .type { font-size: 0.72rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; margin-bottom: 6px; }
+    .moat-item .desc { font-size: 0.82rem; color: var(--text); line-height: 1.5; }
+    .moat-item .strength { display: inline-block; margin-top: 8px; font-size: 0.72rem; padding: 2px 8px; border-radius: 6px; }
+    .str-hi { background: rgba(255,69,96,0.12); color: var(--red); }
+    .str-med { background: rgba(255,179,71,0.12); color: var(--amber); }
+    .str-lo { background: rgba(20,241,149,0.1); color: var(--green); }
+
+    .divider { border: none; border-top: 1px solid var(--border); margin: 40px 0 0; }
+    .footnote { font-size: 0.78rem; color: var(--muted); margin-top: 32px; text-align: center; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<h1>Competitive Landscape</h1>
+<h2>TEE-Verified Agent Memory + On-Chain Inference Oracle on Solana &nbsp;·&nbsp; Updated 2026-04-17</h2>
+
+<!-- Verdict Cards -->
+<div class="verdict">
+  <div class="verdict-card">
+    <div class="label">Crowdedness</div>
+    <div class="value amber">Sparse</div>
+    <div class="sub">1 live, 4 adjacent</div>
+  </div>
+  <div class="verdict-card">
+    <div class="label">Direct Competitors</div>
+    <div class="value purple">1</div>
+    <div class="sub">Clude.io (live)</div>
+  </div>
+  <div class="verdict-card">
+    <div class="label">Adjacent + Infra</div>
+    <div class="value green">9</div>
+    <div class="sub">4 adjacent, 5 infra</div>
+  </div>
+  <div class="verdict-card">
+    <div class="label">Top Threat</div>
+    <div class="value red">Eliza</div>
+    <div class="sub">Largest framework</div>
+  </div>
+</div>
+
+<!-- Strategic Insight -->
+<div class="insight-box">
+  <h3>Strategic Take</h3>
+  <p>The "TEE-verified agent memory + on-chain inference oracle" category is genuinely <strong>sparse</strong>. One live product (Clude.io), one devnet project (Lucid-L2), no dominant winner. The real risks are not direct competitors but:</p>
+  <ul>
+    <li><strong>ai16z Eliza</strong> (HIGHEST THREAT) — dominant agent framework adding memory plugins; if they add on-chain settlement, your distribution window closes</li>
+    <li><strong>Lucid-L2</strong> — full autonomous stack on Solana devnet; could pivot to TEE + oracle before you ship</li>
+    <li><strong>Giza ADK</strong> — Anthropic deployment toolkit + Phala TEE targeting Solana; most direct technical overlap</li>
+    <li><em>Phala Network</em> — could launch a turnkey agent memory product on Solana before you integrate their SDK</li>
+  </ul>
+  <p style="margin-top:10px;">Your wedge: <strong>verifiable memory integrity + on-chain inference settlement</strong> — no competitor combines these today. <em>Speed to real TEE (Phala) + Eliza plugin integration is the critical path.</em></p>
+</div>
+
+<!-- Direct Competitor -->
+<div class="section-group">
+  <div class="section-label">Direct Competitors — Same Problem, Same User</div>
+
+  <div class="card" style="border-left: 3px solid var(--red);">
+    <div class="card-header">
+      <div>
+        <div class="card-name">Clude.io <span class="tag tag-live" style="margin-left:8px">Live</span></div>
+        <a class="card-url" href="https://clude.io" target="_blank">clude.io</a>
+      </div>
+    </div>
+    <div class="card-chain">Chain: Off-chain (Supabase/SQLite) + optional Solana memo transactions</div>
+    <div class="card-body">
+      <div class="card-field"><span class="card-label">Memory types</span><span class="card-value">5 — episodic (7%/day decay), semantic (2%), procedural (3%), self_model (1%), introspective (~2%). Dream cycles + reflection.</span></div>
+      <div class="card-field"><span class="card-label">Inference</span><span class="card-value">Off-chain LLM via Anthropic config. No on-chain oracle.</span></div>
+      <div class="card-field"><span class="card-label">Attestation</span><span class="card-value">Optional Solana memo tx "commit" — no cryptographic attestation, no TEE. Unidirectional, unverifiable.</span></div>
+      <div class="card-field"><span class="card-label">Trust model</span><span class="card-value">Off-chain memory, hosted. Users must trust the platform for integrity.</span></div>
+      <div class="card-field"><span class="card-label">SDK</span><span class="card-value">Python, TypeScript, MCP server (Claude Code, Cursor compatible)</span></div>
+    </div>
+    <div class="grid-2" style="margin-top:16px">
+      <div>
+        <div class="section-label" style="margin-bottom:8px">Strengths</div>
+        <ul class="strengths">
+          <li>Only live product in this specific niche</li>
+          <li>Biological memory model (decay, dream cycles, reflection)</li>
+          <li>MCP server — Claude Code/Cursor compatible out of the box</li>
+          <li>Local-first mode (zero API keys)</li>
+          <li>Memory explorer (3D neural map visualization)</li>
+          <li>Association graph with Hebbian reinforcement</li>
+        </ul>
+      </div>
+      <div>
+        <div class="section-label" style="margin-bottom:8px">Weaknesses</div>
+        <ul class="weaknesses">
+          <li>No TEE — memory integrity is trust-based, not cryptographic</li>
+          <li>No on-chain inference oracle — results never settle on-chain</li>
+          <li>"On-chain commit" is just a Solana memo tx — no verification</li>
+          <li>No arena/settlement layer — no economic model</li>
+          <li>Hosted mode = enterprise lock-in risk</li>
+          <li>If they add TEE, you lose the differentiation window</li>
+        </ul>
+      </div>
+    </div>
+    <div style="margin-top:12px; display:flex; align-items:center; gap:8px">
+      <span class="card-label">Threat Level</span>
+      <span class="threat-high">HIGH — only live product; strong UX; established SDK; moves fast</span>
+    </div>
+  </div>
+</div>
+
+<!-- Adjacent Competitors -->
+<div class="section-group">
+  <div class="section-label">Adjacent Competitors — Broader AI Agent Infra</div>
+  <div class="competitor-cols">
+
+    <div class="card" style="border-left: 3px solid var(--blue);">
+      <div class="card-header">
+        <div>
+          <div class="card-name">Eliza (ai16z) <span class="tag tag-live" style="margin-left:8px">Live</span> <span class="tag tag-pilot" style="margin-left:4px">HIGHEST THREAT</span></div>
+          <a class="card-url" href="https://github.com/ai16z/eliza" target="_blank">github.com/ai16z/eliza</a>
+        </div>
+      </div>
+      <div class="card-chain">Chain: Multi-chain (Solana, Ethereum, Base, etc.)</div>
+      <div class="card-body">
+        <div class="card-field"><span class="card-label">Memory</span><span class="card-value">Modular plugin architecture. Memory plugins for persistent context across sessions and platforms (Discord, Twitter/X, Telegram).</span></div>
+        <div class="card-field"><span class="card-label">Inference</span><span class="card-value">Off-chain LLM via configurable providers. No on-chain oracle.</span></div>
+        <div class="card-field"><span class="card-label">Trust model</span><span class="card-value">No TEE, no attestation. Off-chain memory. DAO-backed (ai16z) with largest agent community.</span></div>
+      </div>
+      <div class="grid-2" style="margin-top:12px">
+        <div>
+          <div class="section-label" style="margin-bottom:8px">Why dangerous</div>
+          <ul class="weaknesses">
+            <li>Largest open-source AI agent framework on Solana</li>
+            <li>Dominant community, DAO funding, active dev</li>
+            <li>Memory plugins are already in their plugin system</li>
+            <li>If they add on-chain settlement — massive distribution</li>
+          </ul>
+        </div>
+        <div>
+          <div class="section-label" style="margin-bottom:8px">Opportunity</div>
+          <ul class="opportunities">
+            <li>Integrate as Eliza plugin — piggyback on distribution</li>
+            <li>Build arena evaluation as an Eliza benchmark plugin</li>
+            <li>Target Eliza devs who need verifiability</li>
+          </ul>
+        </div>
+      </div>
+      <div style="margin-top:10px; display:flex; align-items:center; gap:8px">
+        <span class="card-label">Threat Level</span>
+        <span class="threat-high">HIGH — dominant ecosystem, easiest path to memory settlement</span>
+      </div>
+    </div>
+
+    <div class="card" style="border-left: 3px solid var(--blue);">
+      <div class="card-header">
+        <div>
+          <div class="card-name">Lucid-L2 <span class="tag tag-devnet" style="margin-left:8px">Devnet</span></div>
+          <a class="card-url" href="https://github.com/lucid-fdn/Lucid-L2" target="_blank">github.com/lucid-fdn/Lucid-L2</a>
+        </div>
+      </div>
+      <div class="card-chain">Chain: Solana (6 Anchor programs on devnet) + Base/Ethereum</div>
+      <div class="card-body">
+        <div class="card-field"><span class="card-label">Memory</span><span class="card-value">MemoryMap v3 — 6 types (episodic, semantic, procedural, entity, trust-weighted, temporal). SHA-256 hash-chaining. DePIN Arweave snapshots.</span></div>
+        <div class="card-field"><span class="card-label">Inference</span><span class="card-value">OpenAI-compatible inference layer with policy-based compute matching.</span></div>
+        <div class="card-field"><span class="card-label">Scope</span><span class="card-value">Full autonomous stack: identity, memory, compute, deployment, payments, reputation, verification. 171 API endpoints, 9 layers.</span></div>
+      </div>
+      <div style="margin-top:12px">
+        <div class="section-label" style="margin-bottom:8px">Key Risk</div>
+        <p style="font-size:0.85rem; color:var(--text);">Full-stack platform — memory is one layer. If they add TEE-attested memory or an inference oracle, they become a direct competitor. Devnet only but moving fast.</p>
+      </div>
+      <div style="margin-top:8px; display:flex; align-items:center; gap:8px">
+        <span class="card-label">Threat Level</span>
+        <span class="threat-medium">MEDIUM — ambitious scope, Solana-native, watch closely</span>
+      </div>
+    </div>
+
+    <div class="card" style="border-left: 3px solid var(--amber);">
+      <div class="card-header">
+        <div>
+          <div class="card-name">Ensue AI <span class="tag tag-devnet" style="margin-left:8px">Pivoted</span> <span class="tag tag-pilot" style="margin-left:4px">⚠ MARKET SIGNAL</span></div>
+          <a class="card-url" href="https://ensue.dev" target="_blank">ensue.dev</a>
+        </div>
+      </div>
+      <div class="card-chain">Chain: Solana-native (crypto-native) · Founded: 2024 · Team: Austin Baggio (CEO), Christine Yip (CMO)</div>
+      <div class="card-body">
+        <div class="card-field"><span class="card-label">Original</span><span class="card-value">"Shared memory layer for agents" — a distributed protocol and memory marketplace where memory is portable across tools, agents, and models. Agent builders tap into rich shared memory streams. Triggers + access rules per-agent/per-field shape and secure interactions.</span></div>
+        <div class="card-field"><span class="card-label">Now</span><span class="card-value">ML research agent swarms — 115 coordinated agents running thousands of RL/fine-tuning/architecture experiments overnight. Delivers model improvements (speedups, quality gains) to ML teams in days vs. months.</span></div>
+        <div class="card-field"><span class="card-label">Why pivot</span><span class="card-value">The standalone "memory marketplace / shared memory protocol" market was too small. Crypto-native memory portability didn't find enough demand as a standalone product.</span></div>
+      </div>
+      <div style="margin-top:12px; display:grid; grid-template-columns: 1fr 1fr; gap:16px">
+        <div>
+          <div class="section-label" style="margin-bottom:8px">What This Signal Means</div>
+          <ul style="font-size:0.85rem;color:var(--text);margin-left:16px">
+            <li>The "shared memory protocol / marketplace" category has weak standalone demand</li>
+            <li>Crypto-native memory portability didn't differentiate enough to find product-market fit</li>
+            <li>Ensue pivoted to a concrete deliverable: model improvements, measurable ROI</li>
+            <li>Memory as a protocol = abstract. Memory as a service = tangible.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="section-label" style="margin-bottom:8px">Implication for agent-memory-protocol</div>
+          <ul style="font-size:0.85rem;color:var(--text);margin-left:16px">
+            <li>The <strong>arena / inference settlement</strong> layer is the concrete deliverable — not memory storage</li>
+            <li>Without on-chain stakes and oracle settlement, you're just another "memory layer"</li>
+            <li>The crypto economic model must be the primary value prop, not the TEE storage</li>
+            <li>The arena demo is the pitch, not the memory layer</li>
+          </ul>
+        </div>
+      </div>
+      <div style="margin-top:10px; display:flex; align-items:center; gap:8px">
+        <span class="card-label">Signal</span>
+        <span class="threat-medium">HIGH — confirms the standalone memory protocol TAM is too small; crypto economic layer is essential</span>
+      </div>
+    </div>
+
+    <div class="card" style="border-left: 3px solid var(--blue);">
+      <div class="card-header">
+        <div>
+          <div class="card-name">Narwhal Protocol <span class="tag tag-devnet" style="margin-left:8px">Emerging</span></div>
+        </div>
+      </div>
+      <div class="card-chain">Chain: Solana</div>
+      <div class="card-body">
+        <div class="card-field"><span class="card-label">Memory</span><span class="card-value">Persistent agent memory via compressed state accounts and BPF-sidecar programs. Integrates with Solana Actions & Agents SDK.</span></div>
+        <div class="card-field"><span class="card-label">Note</span><span class="card-value">SolanaFM / Labs flagged "agent memory" as top 2025-2026 priority for stateless AI agents via serialized account state.</span></div>
+      </div>
+      <div style="margin-top:8px; display:flex; align-items:center; gap:8px">
+        <span class="card-label">Threat Level</span>
+        <span class="threat-medium">MEDIUM — Solana-native accounts, no off-chain, could go full TEE</span>
+      </div>
+    </div>
+
+    <div class="card" style="border-left: 3px solid var(--blue);">
+      <div class="card-header">
+        <div>
+          <div class="card-name">Engram + Uprofile <span class="tag tag-beta" style="margin-left:8px">Beta</span></div>
+          <a class="card-url" href="https://github.com/MnemoDev/Engram" target="_blank">Engram</a>
+          <a class="card-url" href="https://github.com/uprofileagent/uprofile" target="_blank">Uprofile</a>
+        </div>
+      </div>
+      <div class="card-chain">Chain: Off-chain + Solana-tagged</div>
+      <div class="card-body">
+        <div class="card-field"><span class="card-label">Engram</span><span class="card-value">Persistent RAG memory layer. Semantic similarity recall, TTL self-prune. Vector-based.</span></div>
+        <div class="card-field"><span class="card-label">Uprofile</span><span class="card-value">Agent identity, memory, trust, permissions SDK. Solana-native tagging.</span></div>
+        <div class="card-field"><span class="card-label">Attestation</span><span class="card-value">None — purely off-chain. No on-chain component.</span></div>
+      </div>
+      <div style="margin-top:8px; display:flex; align-items:center; gap:8px">
+        <span class="card-label">Threat Level</span>
+        <span class="threat-low">LOW — off-chain only, narrow scope, no TEE</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TEE / Oracle Infrastructure -->
+<div class="section-group">
+  <div class="section-label">TEE / Oracle Infrastructure — Integration Targets (not direct competitors)</div>
+  <div class="card" style="border-left: 3px solid var(--amber);">
+    <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:16px; font-size:0.85rem; color:var(--text);">
+      <div>
+        <div class="card-name" style="font-size:0.95rem;margin-bottom:6px">Phala Network <span class="tag tag-pilot" style="margin-left:6px">PRIMARY TARGET</span></div>
+        <div style="color:var(--muted);font-size:0.78rem;margin-bottom:4px">Solana via Wormhole · Pilot</div>
+        <div>Production TEE oracle with remote attestation. LLM inference proofs. The actual moat — real enclave attestation that your protocol requires. Integrate phala.js SDK.</div>
+      </div>
+      <div>
+        <div class="card-name" style="font-size:0.95rem;margin-bottom:6px">Marlin OCEAN <span class="tag tag-pilot" style="margin-left:6px">WATCH</span></div>
+        <div style="color:var(--muted);font-size:0.78rem;margin-bottom:4px">Solana · Pilot</div>
+        <div>TEE-based commit-reveal oracle for Solana AI agent tasks. Ensures off-chain AI inference results are attested before being posted on-chain.</div>
+      </div>
+      <div>
+        <div class="card-name" style="font-size:0.95rem;margin-bottom:6px">RiscZero + Solana <span class="tag tag-research" style="margin-left:6px">Early 2025</span></div>
+        <div style="color:var(--muted);font-size:0.78rem;margin-bottom:4px">Solana · Research</div>
+        <div>ZK-TEE hybrid. RISC-V TEE proofs verifiable on Solana for AI agent task verification. Long-term integration path.</div>
+      </div>
+      <div>
+        <div class="card-name" style="font-size:0.95rem;margin-bottom:6px">Giza ADK <span class="tag tag-pilot" style="margin-left:6px">POTENTIAL THREAT</span></div>
+        <div style="color:var(--muted);font-size:0.78rem;margin-bottom:4px">Solana-targeting · In dev</div>
+        <div>Anthropic agent deployment toolkit with TEE attestation via Phala. Most direct technical overlap. Could become direct competitor.</div>
+      </div>
+      <div>
+        <div class="card-name" style="font-size:0.95rem;margin-bottom:6px">Wormhole TEE Bridge <span class="tag tag-pilot" style="margin-left:6px">Active</span></div>
+        <div style="color:var(--muted);font-size:0.78rem;margin-bottom:4px">Multi-chain → Solana</div>
+        <div>TEE attestation proofs for cross-chain. Extended in 2025 to support AI agent memory snapshots. Infrastructure, not a product.</div>
+      </div>
+      <div>
+        <div class="card-name" style="font-size:0.95rem;margin-bottom:6px">rarimocrypto/tee-oracle <span class="tag tag-research" style="margin-left:6px">GitHub</span></div>
+        <div style="color:var(--muted);font-size:0.78rem;margin-bottom:4px">Solana</div>
+        <div>TEE-based oracle with remote attestation for Solana. Reference implementation for how to post TEE proofs on-chain.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Substitutes -->
+<div class="section-group">
+  <div class="section-label">Substitutes — Same Problem, Different Approach</div>
+  <div class="card" style="border-left: 3px solid #6b7399;">
+    <div class="card-name" style="margin-bottom:8px">Non-Crypto Agent Memory Tools</div>
+    <p style="font-size:0.85rem; color:var(--muted); margin-bottom:12px">These solve "persistent memory for AI agents" without verifiable on-chain integrity:</p>
+    <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap:12px; font-size:0.85rem;">
+      <div>
+        <strong style="color:#fff">Vector DBs</strong> (Pinecone, Qdrant, Weaviate)<br>
+        <span style="color:var(--muted)">Production RAG storage. Why not enough: no biological model, no Solana integration, no attestation, no economic layer.</span>
+      </div>
+      <div>
+        <strong style="color:#fff">Local JSON / SQLite</strong><br>
+        <span style="color:var(--muted)">Zero cost, offline. Why not enough: no cross-device sync, no TEE, no oracle, no settlement.</span>
+      </div>
+      <div>
+        <strong style="color:#fff">Generic MCP Memory Servers</strong><br>
+        <span style="color:var(--muted)">Standard tool interface. Why not enough: no biological model, no on-chain settlement, no TEE attestation.</span>
+      </div>
+    </div>
+    <div style="margin-top:12px; display:flex; align-items:center; gap:8px">
+      <span class="card-label">Why users stay</span>
+      <span class="card-value">Familiar, proven, free. Why they'll switch: when they need verifiability for compliance, trustless AI, or DeFi risk agents.</span>
+    </div>
+  </div>
+</div>
+
+<!-- Feature Comparison Table -->
+<div class="section-group">
+  <div class="section-label">Feature Comparison Matrix</div>
+  <div style="font-size:0.72rem; color:var(--muted); margin-bottom:8px">
+    <span style="margin-right:16px"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:4px"></span>Full support</span>
+    <span style="margin-right:16px"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amber);margin-right:4px"></span>Partial</span>
+    <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:rgba(255,69,96,0.4);margin-right:4px"></span>None</span>
+  </div>
+  <div class="feat-table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th>agent-memory-protocol</th>
+          <th>Clude.io</th>
+          <th>Eliza (ai16z)</th>
+          <th>Lucid-L2</th>
+          <th>Engram</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Memory layer</td>
+          <td class="check">✓</td>
+          <td class="check">✓</td>
+          <td class="check">✓</td>
+          <td class="check">✓</td>
+          <td class="check">✓</td>
+        </tr>
+        <tr>
+          <td>Biological memory model</td>
+          <td class="partial">MVP only</td>
+          <td class="check">✓</td>
+          <td class="partial">Plugins</td>
+          <td class="partial">Partial</td>
+          <td class="cross">—</td>
+        </tr>
+        <tr>
+          <td>TEE enclave storage</td>
+          <td class="partial">Simulated (MVP)</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+        </tr>
+        <tr>
+          <td>Remote attestation → Solana</td>
+          <td class="check">✓</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="partial">SHA-256 hash</td>
+          <td class="cross">✗</td>
+        </tr>
+        <tr>
+          <td>LLM inference oracle</td>
+          <td class="partial">Mock (MVP)</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="partial">Off-chain</td>
+          <td class="cross">✗</td>
+        </tr>
+        <tr>
+          <td>On-chain inference settlement</td>
+          <td class="check">✓</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+        </tr>
+        <tr>
+          <td>Arena battle layer</td>
+          <td class="check">✓</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+        </tr>
+        <tr>
+          <td>Solana-native program</td>
+          <td class="check">✓ (Anchor)</td>
+          <td class="partial">Memo tx only</td>
+          <td class="check">✓</td>
+          <td class="check">✓</td>
+          <td class="cross">✗</td>
+        </tr>
+        <tr>
+          <td>Verifiable / auditable</td>
+          <td class="check">✓</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="partial">Receipt-based</td>
+          <td class="cross">✗</td>
+        </tr>
+        <tr>
+          <td>Economic model (fees/stakes)</td>
+          <td class="check">✓</td>
+          <td class="partial">SaaS only</td>
+          <td class="cross">✗</td>
+          <td class="partial">Partial</td>
+          <td class="cross">✗</td>
+        </tr>
+        <tr>
+          <td>Eliza/solana-agent-kit compatible</td>
+          <td class="partial">Plugin (TODO)</td>
+          <td class="check">✓</td>
+          <td class="check">NATIVE</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Competitive Matrix (Scope vs. User) -->
+<div class="matrix-section">
+  <h3>Competitive Matrix — Scope vs. Target User</h3>
+  <div style="font-size:0.72rem; color:var(--muted); margin-bottom:12px; display:flex; gap:16px; flex-wrap:wrap">
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent);margin-right:4px"></span>agent-memory-protocol (YOU)</span>
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:4px"></span>Direct competitor</span>
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--blue);margin-right:4px"></span>Adjacent</span>
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#6b7399;margin-right:4px"></span>Substitute</span>
+  </div>
+  <div class="matrix-grid">
+    <div class="matrix-corner"></div>
+    <div class="matrix-header">Narrow Tool</div>
+    <div class="matrix-header">Full Platform</div>
+
+    <!-- Dev row -->
+    <div class="matrix-row-label">Developer</div>
+    <div class="matrix-cell">
+      <div class="matrix-dot sub"></div>
+      <div class="matrix-label">Vector DBs</div>
+      <div class="matrix-sub">Pinecone, Qdrant</div>
+      <div style="position:absolute;top:36px;left:28px;font-size:0.7rem;color:var(--muted)">Engram (RAG)</div>
+      <div style="position:absolute;top:56px;left:28px;font-size:0.7rem;color:var(--muted)">Local SQLite</div>
+    </div>
+    <div class="matrix-cell">
+      <div class="matrix-dot yours"></div>
+      <div class="matrix-label">agent-memory-protocol</div>
+      <div class="matrix-sub" style="color:var(--accent)">← YOU: TEE + oracle + arena</div>
+      <div style="position:absolute;top:36px;left:28px;font-size:0.7rem;color:var(--muted)">Clude.io (trust-based)</div>
+      <div style="position:absolute;top:54px;left:28px;font-size:0.7rem;color:var(--blue)">Eliza (framework)</div>
+    </div>
+
+    <!-- Consumer row -->
+    <div class="matrix-row-label">End User</div>
+    <div class="matrix-cell">
+      <div class="matrix-dot sub"></div>
+      <div class="matrix-label">Generic MCP</div>
+      <div class="matrix-sub">No biological model</div>
+      <div style="position:absolute;top:36px;left:28px;font-size:0.7rem;color:var(--muted)">Uprofile (identity)</div>
+    </div>
+    <div class="matrix-cell">
+      <div class="matrix-dot adjacent"></div>
+      <div class="matrix-label">Lucid-L2</div>
+      <div class="matrix-sub">Full stack, devnet</div>
+      <div style="position:absolute;top:36px;left:28px;font-size:0.7rem;color:var(--muted)">Narwhal (compressed state)</div>
+    </div>
+  </div>
+  <p style="font-size:0.78rem; color:var(--muted); margin-top:12px;">The <strong style="color:#fff">"Full Platform + Developer" quadrant</strong> is your target. Clude occupies it with a trust-based approach. Eliza is adjacent via framework plugins. Your differentiation is <strong style="color:var(--accent)">verifiable TEE + on-chain oracle settlement</strong> — not just storage.</p>
+</div>
+
+<!-- Moat Analysis -->
+<div class="section-group">
+  <div class="section-label">Moat Analysis — Defensibility Sources</div>
+  <div class="moat-items">
+    <div class="moat-item">
+      <div class="type">Technical Complexity</div>
+      <div class="desc">Real TEE attestation on Solana (Phala/AWS Nitro) is hard to replicate. Requires deep enclave know-how. Estimated 6–12 months before a competitor catches up.</div>
+      <span class="strength str-hi">Strength: HIGH</span>
+    </div>
+    <div class="moat-item">
+      <div class="type">Data Advantages</div>
+      <div class="desc">Attestation trail + inference history per agent accumulates proprietary data. Arena benchmark data is unique and grows with adoption.</div>
+      <span class="strength str-med">Strength: MEDIUM</span>
+    </div>
+    <div class="moat-item">
+      <div class="type">Switching Costs</div>
+      <div class="desc">Memory history + arena record + on-chain settlement state creates friction. Developers who build on the protocol don't want to migrate.</div>
+      <span class="strength str-med">Strength: MEDIUM</span>
+    </div>
+    <div class="moat-item">
+      <div class="type">Ecosystem Distribution</div>
+      <div class="desc">Integration with Eliza or solana-agent-kit creates dependency. Phala.js + Anchor is the right stack. Plugin integration = immediate distribution.</div>
+      <span class="strength str-hi">Opportunity: HIGH</span>
+    </div>
+  </div>
+</div>
+
+<!-- Differentiation -->
+<div class="insight-box" style="margin-top:40px;">
+  <h3>Differentiation — The Wedge</h3>
+  <p><strong>Verifiable memory integrity + on-chain inference settlement</strong> — no competitor combines these today. For developers who need provable, auditable agent memory for:</p>
+  <ul>
+    <li><strong>Compliance</strong> — verifiable audit trail for regulated DeFi agents</li>
+    <li><strong>Trustless AI</strong> — no trust in any platform required for memory integrity</li>
+    <li><strong>DeFi risk agents</strong> — oracle-settled inference for on-chain strategy agents</li>
+    <li><strong>Arena benchmarking</strong> — provable battle outcomes that can't be faked</li>
+  </ul>
+  <p style="margin-top:10px;"><strong>Clude is the reference.</strong> You are the verifiable evolution. If they add TEE, you pivot to integrating Phala as the oracle layer. If Eliza adds settlement, you build the arena leaderboard and win on specialization.</p>
+</div>
+
+<hr class="divider">
+<p class="footnote">agent-memory-protocol · Competitive Landscape · Phase 1 · Updated 2026-04-17<br>Sources: Web research (Solana Foundation, DefiLlama, GitHub, crypto Twitter) · idea-context.md v2 · ecosystem catalogs (not locally available)</p>
+
+</body>
+</html>

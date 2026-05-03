@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Validation Report — Agent Memory Protocol</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121937;
+      --panel-2: #182248;
+      --text: #eef3ff;
+      --muted: #9fb0d6;
+      --line: #2b386a;
+      --good: #43c07a;
+      --warn: #f2b94b;
+      --bad: #ff6b6b;
+      --accent: #7cc8ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, var(--bg), #060913 65%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+    .hero, .panel {
+      background: rgba(18, 25, 55, 0.88);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 24px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.25);
+    }
+    .hero { margin-bottom: 20px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+    .card {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    h1, h2, h3 { margin: 0 0 10px; }
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.15rem; margin-top: 28px; }
+    h3 { font-size: 1rem; margin-top: 18px; }
+    p, li { color: var(--muted); }
+    strong { color: var(--text); }
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .pivot { background: rgba(242, 185, 75, 0.14); color: var(--warn); border: 1px solid rgba(242, 185, 75, 0.35); }
+    .score { font-size: 2rem; font-weight: 800; color: var(--accent); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.95rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    th { color: var(--text); font-weight: 700; }
+    code {
+      background: rgba(124, 200, 255, 0.08);
+      border: 1px solid rgba(124, 200, 255, 0.18);
+      border-radius: 8px;
+      padding: 1px 6px;
+      color: var(--accent);
+    }
+    a { color: var(--accent); }
+    ul { margin: 10px 0 0 18px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="badge pivot">Pivot</div>
+      <h1>Agent Memory Protocol</h1>
+      <p><strong>Validation verdict:</strong> keep the trust-critical core, drop the broad “memory layer for agents on Solana” framing.</p>
+      <div class="grid">
+        <div class="card">
+          <div>Confidence</div>
+          <div class="score">0.74</div>
+        </div>
+        <div class="card">
+          <div>Demand Score</div>
+          <div class="score">2 / 3</div>
+        </div>
+        <div class="card">
+          <div>Decision</div>
+          <div class="score" style="font-size:1.35rem;">Pivot to trust wedge</div>
+        </div>
+      </div>
+      <p>The problem exists. The market is active. The issue is positioning: generic agent memory is now competitive, and generic memory does not make blockchain necessary. The differentiated opening is <strong>verifiable memory provenance, memory-bound inference, and policy-gated actions for wallet-aware agents</strong>.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Why This Is Not A Clean Go</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Check</th>
+            <th>Assessment</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Demand</td>
+            <td>Moderate. The Solana agent ecosystem is real, but the product category is no longer empty.</td>
+          </tr>
+          <tr>
+            <td>Competition</td>
+            <td>Higher than the prior repo context said. CLUDE is live on Solana; AgentTrace is mainnet deployed; Agent Registry is now an official trust primitive.</td>
+          </tr>
+          <tr>
+            <td>Crypto necessity</td>
+            <td>Weak for generic memory, strong only for trust-critical provenance, auditability, and settlement.</td>
+          </tr>
+          <tr>
+            <td>Technical feasibility</td>
+            <td>Solvable. You already have the right primitive set. The bottleneck is product truth and distribution, not pure engineering novelty.</td>
+          </tr>
+          <tr>
+            <td>Distribution</td>
+            <td>Weak unless you integrate with Agent Registry, Solana Agent Kit, and/or Eliza.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>Concrete Demand Signals</h2>
+      <ul>
+        <li>Solana’s official AI page highlights Eliza with <strong>200+ plugins</strong> and <strong>16K+ stars</strong>, and pushes Solana Agent Kit as turnkey infrastructure for AI builders.</li>
+        <li>Solana Foundation’s <strong>Agent Registry</strong> is live and explicitly sells itself as the <strong>trust layer for autonomous AI agents on Solana</strong>, with live on-chain actions for registration, feedback, and wallet linkage.</li>
+        <li>Live Solana products already exist in the memory/trust area: <strong>CLUDE</strong> markets permanent portable memory with a custom Anchor-based on-chain registry, and <strong>AgentTrace</strong> is mainnet deployed as a shared memory layer for AI agents on Solana.</li>
+      </ul>
+
+      <h2>Crypto Necessity Gut-Check</h2>
+      <p>If you remove Solana from a generic memory product, the main user value still survives: storage, search, recall, profiles, and retrieval all work off-chain. What only Solana adds is <strong>verifiable provenance</strong>, <strong>public auditability</strong>, <strong>trust composition with on-chain identity</strong>, and <strong>policy-gated/settled actions</strong>.</p>
+      <p><strong>Conclusion:</strong> do not validate this as “memory on Solana.” Validate it as <strong>trust infrastructure for memory-backed agent decisions</strong>.</p>
+
+      <h2>Integration Vs Build</h2>
+      <p><strong>Integrate first for distribution. Build custom only for the trust core.</strong></p>
+      <ul>
+        <li>Integrate with <strong>Agent Registry</strong> for identity, reputation, and trust surface.</li>
+        <li>Integrate with <strong>Solana Agent Kit</strong> and <strong>Eliza</strong> for developer adoption.</li>
+        <li>Keep custom on-chain logic only where existing protocols do not help: attested memory state, memory-bound inference receipts, and action approval/settlement.</li>
+      </ul>
+
+      <h2>Recommended Pivot</h2>
+      <p><strong>New one-liner:</strong> Verifiable memory state for Solana agents that handle wallets, money, and high-trust actions.</p>
+      <ul>
+        <li>Stop competing head-on with generic memory products.</li>
+        <li>Lead with one trust-critical workflow: DeFi execution replay, treasury ops approval, or agent action audit.</li>
+        <li>Treat memory persistence as the product surface and Solana as the proof layer beneath it.</li>
+      </ul>
+
+      <h2>Next Steps</h2>
+      <ol>
+        <li>Rewrite the product around <strong>verifiable memory provenance</strong> instead of generic long-term memory.</li>
+        <li>Integrate with Agent Registry, Solana Agent Kit, or Eliza before adding more protocol surface.</li>
+        <li>Run five design-partner interviews focused on audit, replay, and post-mortem workflows.</li>
+        <li>Narrow the demo to one trust-critical use case.</li>
+        <li>Ship one public end-to-end proof: memory state → inference receipt → action context.</li>
+      </ol>
+
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://clude.dev/">CLUDE</a></li>
+        <li><a href="https://colosseum.com/agent-hackathon/projects/agenttrace-protocol">AgentTrace Protocol</a></li>
+        <li><a href="https://solana.com/agent-registry">Solana Agent Registry</a></li>
+        <li><a href="https://solana.com/solutions/ai">Solana AI</a></li>
+        <li><a href="https://github.com/sendaifun/solana-agent-kit">Solana Agent Kit</a></li>
+        <li><a href="https://ensue.dev/">Ensue</a></li>
+      </ul>
+    </section>
+  </div>
+</body>
+</html>

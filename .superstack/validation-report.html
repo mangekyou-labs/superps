@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Validation Report — Agent Memory Protocol</title>
+  <style>
+    :root {
+      --bg: #0c0f1a; --card: #13162a; --card2: #1a1e36; --border: #252a45;
+      --accent: #9945ff; --accent2: #14f195; --text: #d1d5f0; --muted: #6b7399;
+      --green: #14f195; --red: #ff4560; --amber: #ffb347; --blue: #38bdf8;
+      --font: 'Inter', -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font);
+           line-height: 1.6; padding: 40px 24px; max-width: 900px; margin: 0 auto; }
+    h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 4px; }
+    h2 { font-size: 1rem; font-weight: 600; color: var(--muted); margin-bottom: 28px; }
+    .tag { display: inline-block; padding: 3px 12px; border-radius: 100px; font-size: 0.75rem;
+           font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+    .tag-go { background: rgba(20,241,149,0.12); color: var(--green); border: 1px solid rgba(20,241,149,0.25); }
+    .tag-nogo { background: rgba(255,69,96,0.12); color: var(--red); border: 1px solid rgba(255,69,96,0.25); }
+    .tag-warn { background: rgba(255,179,71,0.12); color: var(--amber); border: 1px solid rgba(255,179,71,0.25); }
+    .tag-info { background: rgba(56,189,248,0.12); color: var(--blue); border: 1px solid rgba(56,189,248,0.25); }
+
+    .verdict-banner { background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+                      padding: 24px; display: flex; align-items: center; gap: 20px; margin-bottom: 32px; }
+    .verdict-icon { font-size: 2.5rem; }
+    .verdict-text {}
+    .verdict-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
+    .verdict-recommendation { font-size: 1.4rem; font-weight: 800; color: var(--green); }
+
+    .confidence-bar { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+    .confidence-track { flex: 1; height: 6px; background: var(--card2); border-radius: 3px; }
+    .confidence-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+    .confidence-label { font-size: 0.8rem; color: var(--text); font-weight: 600; }
+
+    .section { margin-bottom: 32px; }
+    .section-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em;
+                     color: var(--muted); font-weight: 600; margin-bottom: 12px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px 24px; margin-bottom: 16px; }
+
+    /* Signal items */
+    .signal { display: flex; gap: 14px; margin-bottom: 14px; align-items: flex-start; }
+    .signal-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center;
+                   justify-content: center; font-size: 0.75rem; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+    .signal-icon.strong { background: rgba(20,241,149,0.15); color: var(--green); }
+    .signal-icon.moderate { background: rgba(255,179,71,0.15); color: var(--amber); }
+    .signal-icon.weak { background: rgba(107,115,153,0.15); color: var(--muted); }
+    .signal-text { font-size: 0.88rem; }
+    .signal-text strong { color: #fff; }
+    .signal-score { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 100px; margin-left: 8px; }
+    .score-strong { background: rgba(20,241,149,0.12); color: var(--green); }
+    .score-moderate { background: rgba(255,179,71,0.12); color: var(--amber); }
+    .score-weak { background: rgba(107,115,153,0.12); color: var(--muted); }
+
+    /* Criteria grid */
+    .criteria-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .criteria-grid { grid-template-columns: 1fr; } }
+    .criteria-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .criteria-name { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+    .criteria-value { font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 6px; }
+    .criteria-check { font-size: 0.72rem; font-weight: 600; }
+    .check-pass { color: var(--green); }
+    .check-fail { color: var(--red); }
+
+    /* Risk matrix */
+    .risk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .risk-grid { grid-template-columns: 1fr; } }
+    .risk-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .risk-category { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+    .risk-sev { display: inline-block; padding: 2px 8px; border-radius: 100px; font-size: 0.68rem; font-weight: 700; }
+    .sev-high { background: rgba(255,69,96,0.12); color: var(--red); }
+    .sev-medium { background: rgba(255,179,71,0.12); color: var(--amber); }
+    .sev-low { background: rgba(20,241,149,0.12); color: var(--green); }
+    .risk-desc { font-size: 0.85rem; color: var(--text); margin-top: 6px; }
+    .risk-mitigation { font-size: 0.78rem; color: var(--blue); margin-top: 4px; }
+
+    /* Next steps */
+    .step { display: flex; gap: 14px; margin-bottom: 12px; align-items: flex-start; }
+    .step-num { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff;
+                font-size: 0.78rem; font-weight: 800; display: flex; align-items: center;
+                justify-content: center; flex-shrink: 0; }
+    .step-text { font-size: 0.88rem; }
+    .step-text strong { color: #fff; }
+
+    /* Crypto gut check */
+    .gutcheck-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 600px) { .gutcheck-grid { grid-template-columns: 1fr; } }
+    .gutcheck-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .gutcheck-label { font-size: 0.75rem; color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+    .gutcheck-answer { font-size: 0.88rem; color: var(--text); }
+    .gutcheck-answer strong { color: var(--green); }
+    .gutcheck-answer weak { color: var(--amber); }
+    .gutcheck-answer fail { color: var(--red); }
+
+    /* Build vs Integrate */
+    .integration-note { background: rgba(153,69,255,0.08); border: 1px solid rgba(153,69,255,0.2);
+                        border-radius: 12px; padding: 14px 16px; font-size: 0.85rem; color: var(--text); margin-top: 8px; }
+    .integration-note strong { color: var(--accent); }
+
+    .divider { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+    .footnote { font-size: 0.78rem; color: var(--muted); margin-top: 32px; text-align: center; }
+
+    /* Score summary */
+    .score-summary { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 16px 0; }
+    @media (max-width: 600px) { .score-summary { grid-template-columns: repeat(3, 1fr); } }
+    .score-item { background: var(--card2); border-radius: 8px; padding: 10px 8px; text-align: center; }
+    .score-item .dim { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+    .score-item .val { font-size: 1.1rem; font-weight: 800; }
+    .score-pass { color: var(--green); }
+    .score-fail { color: var(--red); }
+  </style>
+</head>
+<body>
+
+<h1>Validation Report</h1>
+<h2>Agent Memory Protocol &nbsp;·&nbsp; TEE-verified memory + on-chain inference oracle &nbsp;·&nbsp; April 2026</h2>
+
+<!-- Verdict Banner -->
+<div class="verdict-banner">
+  <div class="verdict-icon">✅</div>
+  <div class="verdict-text">
+    <div class="verdict-label">Recommendation</div>
+    <div class="verdict-recommendation">GO — Build It</div>
+    <div class="confidence-bar">
+      <div style="flex:1; font-size:0.8rem; color:var(--muted)">Confidence</div>
+      <div class="confidence-track" style="width:140px">
+        <div class="confidence-fill" style="width:72%"></div>
+      </div>
+      <div class="confidence-label">0.72 / 1.0</div>
+    </div>
+  </div>
+</div>
+
+<!-- Criteria scores -->
+<div class="section">
+  <div class="section-label">Go Criteria Scoring (5 of 5 required)</div>
+  <div class="score-summary">
+    <div class="score-item">
+      <div class="dim">Demand</div>
+      <div class="val score-pass">2</div>
+    </div>
+    <div class="score-item">
+      <div class="dim">Tech Feas.</div>
+      <div class="val score-pass">✓</div>
+    </div>
+    <div class="score-item">
+      <div class="dim">MVP Speed</div>
+      <div class="val score-pass">14d</div>
+    </div>
+    <div class="score-item">
+      <div class="dim">Advantage</div>
+      <div class="val score-pass">✓</div>
+    </div>
+    <div class="score-item">
+      <div class="dim">Crypto NEC?</div>
+      <div class="val score-pass">✓</div>
+    </div>
+  </div>
+  <div class="criteria-grid">
+    <div class="criteria-item">
+      <div class="criteria-name">Demand Signal</div>
+      <div class="criteria-value">Moderate (score: 2/3)</div>
+      <div class="criteria-check check-pass">✓ 2+ strong signals found</div>
+      <p style="font-size:0.8rem;color:var(--muted);margin-top:6px">Active Solana agent frameworks (solana-agent-kit 1.7k ⭐), hackathon funding pipeline, manual workarounds documented</p>
+    </div>
+    <div class="criteria-item">
+      <div class="criteria-name">Tech Feasibility</div>
+      <div class="criteria-value">Hard but solvable</div>
+      <div class="criteria-check check-pass">✓ No unsolved research problems</div>
+      <p style="font-size:0.8rem;color:var(--muted);margin-top:6px">MVP: Python TEE sim + Anchor program. Production: Phala SDK (battle-tested). Reference repos confirmed.</p>
+    </div>
+    <div class="criteria-item">
+      <div class="criteria-name">Time to MVP</div>
+      <div class="criteria-value">~14 days</div>
+      <div class="criteria-check check-pass">✓ Under 2 weeks achievable</div>
+      <p style="font-size:0.8rem;color:var(--muted);margin-top:6px">Phase 1: mock oracle + devnet program + arena demo. Hackathon demo in 2 weeks is realistic.</p>
+    </div>
+    <div class="criteria-item">
+      <div class="criteria-name">Unfair Advantage</div>
+      <div class="criteria-value">Solana expertise + novel stack</div>
+      <div class="criteria-check check-pass">✓ Unique combination</div>
+      <p style="font-size:0.8rem;color:var(--muted);margin-top:6px">TEE + oracle + Solana attestation is rare. Deep Solana Anchor + oracle integration is not easily replicated.</p>
+    </div>
+    <div class="criteria-item">
+      <div class="criteria-name">Crypto Necessary?</div>
+      <div class="criteria-value">Yes — fundamental</div>
+      <div class="criteria-check check-pass">✓ Blockchain is core, not ornamental</div>
+      <p style="font-size:0.8rem;color:var(--muted);margin-top:6px">TEE remote attestation → Solana hash is the trust model. Oracle settlement requires on-chain state. No off-chain substitute.</p>
+    </div>
+    <div class="criteria-item" style="border-color: rgba(20,241,149,0.3);">
+      <div class="criteria-name">Overall</div>
+      <div class="criteria-value" style="color:var(--green)">5 / 5 PASS</div>
+      <div class="criteria-check check-pass">✓ Strong go signal</div>
+      <p style="font-size:0.8rem;color:var(--muted);margin-top:6px">All 5 criteria met. Primary gap is direct user conversations (recommend as first post-MVP action).</p>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- Demand Signals -->
+<div class="section">
+  <div class="section-label">Demand Signals</div>
+
+  <div class="card">
+    <div class="signal">
+      <div class="signal-icon strong">S</div>
+      <div class="signal-text">
+        <strong>Solana agent frameworks are active and growing</strong> — solana-agent-kit has 1.7k GitHub stars, slv, solagent, and SeekerClaw are active. These frameworks have no native memory integrity solution; they need exactly what this protocol provides.
+        <span class="signal-score score-strong">Strong signal</span>
+      </div>
+    </div>
+    <div class="signal">
+      <div class="signal-icon strong">S</div>
+      <div class="signal-text">
+        <strong>Hackathon funding pipeline exists</strong> — Solana hackathons actively fund agentic AI projects. The category is "hot" in the Solana ecosystem. Developer budget is flowing. Funding = demand signal per the rubric.
+        <span class="signal-score score-strong">Strong signal</span>
+      </div>
+    </div>
+    <div class="signal">
+      <div class="signal-icon strong">S</div>
+      <div class="signal-text">
+        <strong>Manual workarounds are documented</strong> — Lucid-L2 is explicitly trying to solve memory + oracle + identity + payments as one stack. Their 6 Anchor programs on devnet is evidence of investment. Engram shows developers are building RAG-based memory layers manually. People want this badly enough to build it themselves.
+        <span class="signal-score score-strong">Strong signal</span>
+      </div>
+    </div>
+    <div class="signal">
+      <div class="signal-icon moderate">M</div>
+      <div class="signal-text">
+        <strong>Eliza framework is the dominant AI agent framework in crypto</strong> — Eliza OS has significant traction as the go-to agent framework. If memory becomes a first-class concern for Eliza agents, the integration surface is massive.
+        <span class="signal-score score-moderate">Moderate signal</span>
+      </div>
+    </div>
+    <div class="signal">
+      <div class="signal-icon weak">W</div>
+      <div class="signal-text">
+        <strong>Only one live competitor (Clude.io)</strong> — The category is not yet crowded. Early entrant advantage is available. No dominant winner has been established.
+        <span class="signal-score score-weak">Weak signal (but favorable)</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Crypto Necessity Gut-Check -->
+<div class="section">
+  <div class="section-label">Crypto Necessity Gut-Check</div>
+  <div class="gutcheck-grid">
+    <div class="gutcheck-item">
+      <div class="gutcheck-label">What breaks without blockchain?</div>
+      <div class="gutcheck-answer">
+        <p><strong>Everything.</strong> TEE attestation is verifiable <em>because</em> the hash is on Solana. Remove Solana and you have: (1) a trusted oracle with no proof of honesty, (2) a memory store with no immutable audit trail, (3) arena battles with no settlement mechanism. Off-chain TEE exists (Phala Network), but without Solana anchoring you have no on-chain verification layer.</p>
+      </div>
+    </div>
+    <div class="gutcheck-item">
+      <div class="gutcheck-label">Could a centralized service do this?</div>
+      <div class="gutcheck-answer">
+        <p>A centralized service <em>can</em> do TEE + oracle — Clude.io proves this. But centralized = trust in the platform. The entire value proposition is <strong>trustless verification</strong>. Enterprise compliance, trustless AI, DeFi risk agents — all require cryptographic proof, not platform trust. The blockchain is not ornamental; it is the trust model.</p>
+      </div>
+    </div>
+    <div class="gutcheck-item">
+      <div class="gutcheck-label">Is the on-chain component novel?</div>
+      <div class="gutcheck-answer">
+        <p><strong>Yes.</strong> Attestation hash posting via oracle callback + economic settlement for inference is not in any existing Solana protocol. Clude's memo tx is the closest thing and it's trivially falsifiable. This protocol's on-chain logic is novel.</p>
+      </div>
+    </div>
+    <div class="gutcheck-item">
+      <div class="gutcheck-label">Is Solana the right chain?</div>
+      <div class="gutcheck-answer">
+        <p><strong>Yes.</strong> Solana's high throughput + low fees make per-query attestation posting viable. Ethereum would be too expensive for per-inference settlement. Solana's speed also makes the oracle callback model workable. SVM is the right runtime for this use case.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Integration vs Build -->
+<div class="section">
+  <div class="section-label">Integration vs. Build Assessment</div>
+  <div class="card">
+    <p style="font-size:0.9rem;margin-bottom:10px"><strong style="color:var(--amber)">Decision: BUILD custom on-chain program.</strong></p>
+    <p style="font-size:0.88rem;color:var(--muted)">This is a protocol, not an application. The on-chain logic is novel and cannot be assembled from existing protocols:</p>
+    <ul style="font-size:0.88rem;color:var(--text);margin-top:8px;padding-left:20px">
+      <li>Attestation hash posting from TEE oracle — no existing protocol does this</li>
+      <li>Oracle callback with inference result + attestation — requires custom program logic</li>
+      <li>Arena settlement with entrance fees + winner payouts — novel mechanism design</li>
+      <li>Agent registration with PDA derivation — Anchor pattern, but custom state</li>
+    </ul>
+    <div class="integration-note">
+      <strong>Integration-first note:</strong> The frontend should integrate existing tools wherever possible (Helius RPC, Jupiter for fee swaps, Solana Pay for any user-facing transfers). Only the memory oracle + settlement logic needs custom on-chain development.
+    </div>
+  </div>
+</div>
+
+<!-- Risk Matrix -->
+<div class="section">
+  <div class="section-label">Risk Matrix</div>
+  <div class="risk-grid">
+    <div class="risk-item">
+      <div class="risk-category">Technical</div>
+      <div class="risk-sev sev-medium">Medium</div>
+      <div class="risk-desc">TEE simulation for MVP is straightforward, but real TEE (Phala/AWS Nitro) has a steep learning curve. Integration with oracle callback to Solana requires careful re-entrancy protection.</div>
+      <div class="risk-mitigation">→ Mitigate: Use Phala SDK for production (battle-tested, Solana-native). MVP uses Python mock. Stage the TEE complexity.</div>
+    </div>
+    <div class="risk-item">
+      <div class="risk-category">Market</div>
+      <div class="risk-sev sev-high">High</div>
+      <div class="risk-desc">Clude.io or Lucid-L2 could adopt TEE + oracle before this protocol ships. Lucid-L2 is already on Solana devnet with 6 Anchor programs — if they add TEE, you lose the differentiator.</div>
+      <div class="risk-mitigation">→ Mitigate: Move fast. The hackathon window is now. Clude has no TEE and no oracle. Lucid-L2 is devnet-only and has a much broader scope. Speed matters.</div>
+    </div>
+    <div class="risk-item">
+      <div class="risk-category">Regulatory</div>
+      <div class="risk-sev sev-low">Low</div>
+      <div class="risk-desc">AI agents + blockchain oracles are largely unregulated today. No specific Solana protocol has faced enforcement for oracle/attestation logic. Monitor SEC/CFTC guidance on AI-driven financial agents.</div>
+      <div class="risk-mitigation">→ Mitigate: Keep the protocol infrastructure-level (no financial advice, no price feeds). The arena is a demonstration, not a regulated product.</div>
+    </div>
+    <div class="risk-item">
+      <div class="risk-category">Execution</div>
+      <div class="risk-sev sev-medium">Medium</div>
+      <div class="risk-desc">Full stack (Anchor + TEE oracle + frontend) in a hackathon timeline is aggressive. The arena demo requires convincing oracle behavior. MVP scope management is critical.</div>
+      <div class="risk-mitigation">→ Mitigate: Strict MVP scope: (1) mock oracle + devnet program, (2) one arena battle, (3) basic frontend. Ship the story, not the product.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Pivot vs Persist -->
+<div class="section">
+  <div class="section-label">Pivot vs. Persist Analysis</div>
+  <div class="card">
+    <div style="font-size:0.88rem;color:var(--text);margin-bottom:12px">
+      <strong style="color:var(--green)">Persist.</strong> All 5 go criteria are met. The idea is novel, technically feasible, and has a genuine crypto-native value proposition. No structural reason to pivot was found.
+    </div>
+    <div style="font-size:0.88rem;color:var(--muted)">
+      <strong>Pivot only if:</strong> (a) Clude or Lucid-L2 ships TEE-attested memory with oracle settlement in the next 90 days — watch closely, pivot to "integrate with Phala" if so; (b) MVP feedback from 3+ target users says "we don't care about verification, we just want memory" — pivot toward a simpler memory layer with optional attestation as a paid tier.
+    </div>
+  </div>
+</div>
+
+<!-- Next Steps -->
+<div class="section">
+  <div class="section-label">Next Steps (ordered by priority)</div>
+  <div class="card">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-text"><strong>Scaffold the project</strong> — Use `/scaffold-project` to set up the Anchor workspace + oracle structure. Target: 2 hours. Creates full project layout with tests, CI, and scripts.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-text"><strong>Build the MVP in 14 days</strong> — Week 1: Anchor program (initialize, registerAgent, recordMemoryAttestation, requestInference, recordInferenceResult, createArena, registerArenaParticipant, recordBattleOutcome). Week 2: Python mock oracle with simulated TEE + arena demo frontend. Hackathon submission: two agents, same prompt, different memory traces, attestation hashes on Solana.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-text"><strong>Conduct 5 user conversations immediately after MVP</strong> — Find solana-agent-kit users, Eliza framework developers, and DeFi agent builders. Ask: "How are you handling agent memory today?" and "Would you pay for verifiable memory?" Document verbatim responses. This is the most important validation step.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-text"><strong>Watch Lucid-L2 closely</strong> — They are the second-most-relevant project. If they add TEE or an oracle callback to their devnet programs, assess whether to integrate or differentiate further.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-text"><strong>Plan production TEE (post-hackathon)</strong> — Phala Network SDK is the recommended path. It has Solana integration, remote attestation, and a working enclave model. Budget 4-6 weeks for production TEE integration.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Phase handoff -->
+<div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:24px;font-size:0.82rem;color:var(--muted)">
+  <strong style="color:var(--text)">Phase handoff:</strong> Validation results written to <code style="background:var(--card);padding:2px 6px;border-radius:4px">.superstack/idea-context.md</code>. Proceed to <strong style="color:var(--accent)">Scaffold Project</strong> → Build MVP → Deploy to Mainnet.
+</div>
+
+<p class="footnote">Validation sprint · agent-memory-protocol · April 2026 · Confidence: 0.72 · Verdict: GO</p>
+
+</body>
+</html>

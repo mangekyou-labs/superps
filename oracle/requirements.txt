@@ -1,0 +1,29 @@
+# Agent Memory Protocol — Oracle Dependencies
+# Install: pip install -r requirements.txt
+
+# ─── Phala / TEE ────────────────────────────────────────────────────────────
+# Real TEE attestation via Phala dstack service (Intel TDX/SGX).
+# Install: pip install dstack-sdk
+dstack-sdk>=0.5.0
+
+# ─── Solana ──────────────────────────────────────────────────────────────────
+solders>=0.20.0
+solana>=0.30.0
+
+# ─── IPFS ────────────────────────────────────────────────────────────────────
+# requests is used by ipfs_storage.py for Pinata API calls
+requests>=2.28.0
+
+# ─── Cryptography ────────────────────────────────────────────────────────────
+# AES-256-GCM is used inside the enclave abstraction for memory encryption.
+# cryptography is a transitive dep of dstack-sdk but we pin it directly.
+cryptography>=41.0.0
+
+# ─── Async / HTTP ────────────────────────────────────────────────────────────
+httpx>=0.25.0          # dstack-sdk dependency; used directly for dev simulator
+aiohttp>=3.9.0         # optional: for async oracle polling
+uvloop>=0.19.0         # optional: faster async event loop on Linux/macOS
+
+# ─── Dev / Testing ───────────────────────────────────────────────────────────
+pytest>=7.4.0           # unit tests
+pytest-asyncio>=0.21.0  # async test support

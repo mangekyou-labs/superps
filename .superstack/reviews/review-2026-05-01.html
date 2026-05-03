@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Review — Agent Memory Protocol (2026-05-01)</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 900px; margin: 40px auto; line-height: 1.5; color: #222; }
+  h1 { border-bottom: 2px solid #222; padding-bottom: 8px; }
+  h2 { margin-top: 32px; color: #111; }
+  h3 { color: #333; margin-top: 24px; }
+  .score { font-weight: bold; font-size: 1.2em; }
+  .grade-A { color: #059669; }
+  .grade-B { color: #2563eb; }
+  .grade-C { color: #d97706; }
+  .grade-D { color: #dc2626; }
+  .finding { border-left: 4px solid #ccc; padding: 12px 16px; margin: 12px 0; background: #f9f9f9; }
+  .finding-critical { border-color: #dc2626; }
+  .finding-high { border-color: #d97706; }
+  .finding-medium { border-color: #2563eb; }
+  .finding-low { border-color: #059669; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.8em; font-weight: bold; color: #fff; }
+  .tag-critical { background: #dc2626; }
+  .tag-high { background: #d97706; }
+  .tag-medium { background: #2563eb; }
+  .tag-low { background: #059669; }
+  .tag-p0 { background: #7c3aed; }
+  .tag-p1 { background: #d97706; }
+  .tag-p2 { background: #2563eb; }
+  .tag-p3 { background: #64748b; }
+  code { background: #f1f1f1; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; }
+  pre { background: #1a1a1a; color: #f1f1f1; padding: 16px; border-radius: 6px; overflow-x: auto; font-size: 0.85em; line-height: 1.4; }
+  pre code { background: none; padding: 0; color: inherit; }
+  .verdict { font-size: 1.3em; padding: 20px; border-radius: 8px; margin: 20px 0; }
+  .verdict-pass { background: #d1fae5; border: 2px solid #059669; }
+  .verdict-fail { background: #fee2e2; border: 2px solid #dc2626; }
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+  th, td { border: 1px solid #ddd; padding: 10px 14px; text-align: left; }
+  th { background: #f5f5f5; font-weight: 600; }
+  .dim-score { font-weight: bold; font-size: 1.1em; }
+</style>
+</head>
+<body>
+
+<h1>Review — Agent Memory Protocol</h1>
+<p><strong>Date:</strong> 2026-05-01 &nbsp;|&nbsp; <strong>Reviewer:</strong> review-and-iterate skill &nbsp;|&nbsp; <strong>Program ID:</strong> AepMmqypMJoqb5EMck73Gcvc19PRzVeNAe1iEEXMsvaT (devnet)</p>
+<p><strong>Build:</strong> <code>cargo check</code> ✅ (21 warnings, 0 errors) &nbsp;|&nbsp; <code>npm run build</code> ✅ (frontend clean)</p>
+
+---
+
+## Verdict
+
+<div class="verdict verdict-pass">
+<strong>Grade: B (80/100)</strong> — Strong security posture. P0 bugs from prior passes are resolved. Two P1s remain before mainnet readiness.
+</div>
+
+---
+
+## Scorecard
+
+| Dimension | Grade | Score | Notes |
+|-----------|-------|-------|-------|
+| Security | B | 8/10 | All P0s resolved. One P1 (hardcoded fee). No exploitable vulnerabilities. |
+| Correctness | B | 7/10 | Happy path solid. Hardcoded fee, dead params, no local test suite. |
+| Error Handling | A | 9/10 | Custom errors, zero .unwrap(), no panics. Excellent. |
+| Testing | B | 7/10 | 8/8 instructions covered on devnet. No local Anchor/LiteSVM suite. |
+| Code Organization | A | 9/10 | Clean separation, no dead code, well-modularized. |
+| Documentation | B | 7/10 | Good README + inline comments. Missing .env.example files. |
+| **Overall** | **B** | **80/100** | Weighted: (8×3 + 7×2 + 9×2 + 7×1.5 + 9×1 + 7×0.5) / 10 |
+
+---
+
+## Findings
+
+### P1 — Fix Before Mainnet
+
+#### 1. [High · Correctness] `request_inference` hardcodes fee instead of reading from Config
+<div class="finding finding-high">
+<span class="tag tag-high">High</span> <span class="tag tag-p1">P1</span>
+<b>File:</b> <code>programs/agent-memory-protocol/src/lib.rs:347</code><br>
+<b>What's wrong:</b> The instruction calls <code>anchor_lang::system_program::transfer(cpi_ctx, 10_000_000)</code> — hardcoded 0.01 SOL. The <code>Config.fee_treasury</code> field is used as the transfer destination, but the fee amount is not read from any on-chain config. If the protocol wants to change the inference fee, it requires a code change and redeploy.<br><br>
+<b>Fix:</b> Add <code>inference_fee: u64</code> to the <code>Config</code> struct, initialize it in <code>initialize_config</code>, and read it in <code>request_inference</code>:<br>
+<pre><code>// state/mod.rs — Config struct
+pub inference_fee: u64,
+
+// initialize_config handler
+config.inference_fee = inference_fee; // new param
+
+// request_inference handler
+let fee = ctx.accounts.config_account.inference_fee;
+anchor_lang::system_program::transfer(cpi_ctx, fee)?;</code></pre>
+</div>
+
+#### 2. [Medium · Correctness] `is_signer` field in Config is never read
+<div class="finding finding-medium">
+<span class="tag tag-medium">Medium</span> <span class="tag tag-p3">P3</span>
+<b>File:</b> <code>programs/agent-memory-protocol/src/state/mod.rs:11</code><br>
+<b>What's wrong:</b> The <code>is_signer: bool</code> field in <code>Config</code> is initialized in <code>initialize_config</code> but never used. Oracle identity is established via the <code>config.oracle</code> pubkey comparison in all signer checks. The field is dead code.<br><br>
+<b>Fix:</b> Remove <code>is_signer: bool</code> from the <code>Config</code> struct and the initialization in <code>initialize_config</code>. Update <code>INIT_SPACE</code> accordingly:<br>
+<pre><code>pub struct Config {
+    pub authority: Pubkey,
+    pub oracle: Pubkey,
+    pub fee_treasury: Pubkey,
+    pub enclave_id: Pubkey,  // removed: is_signer
+}
+impl Config {
+    pub const INIT_SPACE: usize = 4 + 32 + 32 + 32 + 32; // removed is_signer (was +1)
+}</code></pre>
+</div>
+
+---
+
+### P2 — Fix Before Production
+
+#### 3. [Medium · Testing] No local Anchor test suite
+<div class="finding finding-medium">
+<span class="tag tag-medium">Medium</span> <span class="tag tag-p2">P2</span>
+<b>File:</b> <code>agent-memory-protocol/tests/agent-memory-protocol.ts</code><br>
+<b>What's wrong:</b> All tests run against live devnet (<code>https://api.devnet.solana.com</code>). Every test is an integration test against a live network — no unit tests for handlers, no LiteSVM-based local validation, no fuzz tests. A single RPC outage blocks all testing. Tests rely on idempotent logic (skip if exists) which masks partial failures.<br><br>
+<b>Fix:</b> Add <code>tests/</code> directory with Anchor's local validator suite. Use <code>LIT=1 anchor test</code> or LiteSVM for fast unit tests covering each instruction handler:<br>
+<pre><code>// tests/agent-memory-protocol-local.ts
+import * as anchor from "@coral-xyz/anchor";
+import { Program } from "@coral-xyz/anchor";
+import { AgentMemoryProtocol } from "../target/types/agent_memory_protocol";
+
+describe("Agent Memory Protocol — Local", () => {
+  anchor.setProvider(anchor.AnchorProvider.env());
+  const program = anchor.workspace.AgentMemoryProtocol as Program<AgentMemoryProtocol>;
+
+  it("initializeConfig — sets config singleton", async () => {
+    const [configPDA] = PublicKey.findProgramAddressSync(
+      [Buffer.from("config")], program.programId
+    );
+    // ... test against local validator
+  });
+});</code></pre>
+</div>
+
+#### 4. [Medium · Operations] Missing `.env.example` for oracle and test tooling
+<div class="finding finding-medium">
+<span class="tag tag-medium">Medium</span> <span class="tag tag-p3">P3</span>
+<b>File:</b> <code>agent-memory-protocol/scripts/</code>, <code>tests/</code><br>
+<b>What's wrong:</b> <code>tests/agent-memory-protocol.ts</code> calls <code>requiredEnv("ORACLE_WALLET")</code> to get the oracle keypair path. The repository has no <code>.env.example</code> documenting required env vars for operators running oracle tooling or tests. Tests will fail with a generic error if the env is missing.<br><br>
+<b>Fix:</b> Create <code>agent-memory-protocol/.env.example</code>:<br>
+<pre><code># Oracle wallet keypair — must be a separate key from the payer/authority wallet
+ORACLE_WALLET=/path/to/oracle-keypair.json
+
+# Solana RPC endpoint (devnet for testing, mainnet for production)
+AGENT_MEMORY_RPC_URL=https://api.devnet.solana.com
+
+# Optional: Anchor wallet (defaults to ~/.config/solana/id.json)
+# ANCHOR_WALLET=/path/to/wallet.json</code></pre>
+</div>
+
+---
+
+### P3 — Best Practices (Non-blocking)
+
+#### 5. [Low] Dead `_arena_seed` parameter in `register_arena_participant`
+<div class="finding finding-low">
+<span class="tag tag-low">Low</span> <span class="tag tag-p1">P1</span>
+<b>File:</b> <code>lib.rs:424–430</code><br>
+The instruction takes <code>_arena_seed: String</code> but the arena PDA is derived from <code>["arena", creator, seed_account]</code> — the <code>seed_account</code> SystemAccount in the instruction, not the string. The string param is silently ignored. Either remove it or validate it against <code>arena.seed.toString()</code>.<br><br>
+<b>Fix:</b> Change the handler to accept no <code>_arena_seed</code> param, or validate it:<br>
+<pre><code>require!(
+    _arena_seed == arena.seed.toString(),
+    ErrorCode::InvalidArenaSeed
+);</code></pre>
+</div>
+
+#### 6. [Low] `msg!()` macros consume CU in production
+<div class="finding finding-low">
+<span class="tag tag-low">Low</span> <span class="tag tag-p3">P3</span>
+<b>File:</b> Throughout <code>lib.rs</code><br>
+Debug logging via <code>msg!()</code> macros is present throughout the handlers. These consume CU in production builds. Currently acceptable for MVP, but should be gated before mainnet:<br>
+<pre><code>#[cfg(feature = "debug")]
+msg!("Inference request {} submitted...", request_id);</code></pre>
+</div>
+
+---
+
+## What Passed
+
+| Check | Status |
+|-------|--------|
+| Zero `.unwrap()` in program logic | ✅ |
+| Zero `unchecked_` arithmetic | ✅ |
+| Authority check on `reset_config` | ✅ Fixed (was P0 in prior review) |
+| Agent impersonation prevention in `register_arena_participant` | ✅ Fixed (`#[account(signer, address = agent.owner)]`) |
+| Winner validation in `record_battle_outcome` | ✅ Fixed (winner must be participant_a or participant_b) |
+| Winner account bound to registered participant owner | ✅ Fixed (P0 — `InvalidWinnerAccount` check) |
+| Oracle signer check in `record_memory_attestation` | ✅ Fixed |
+| Oracle signer check in `record_battle_outcome` | ✅ Fixed |
+| Config signer check in `record_inference_result` | ✅ Fixed |
+| Arena signer flag for CPI invoke_signed | ✅ Fixed (P0 — `#[account(mut, signer)]`) |
+| Reinitialization guards on `register_agent` | ✅ Fixed |
+| Enclave identity enforcement (if configured) | ✅ Fixed |
+| `cargo check` compiles | ✅ 21 warnings, 0 errors |
+| Frontend `npm run build` | ✅ Clean |
+
+---
+
+## Prior P0 Status (audit trail)
+
+| Issue | Status |
+|-------|--------|
+| `reset_config` no authority check | ✅ Fixed (2026-04-17) |
+| `initializeConfig` reinit guard | ✅ Correct as-is |
+| Agent impersonation in `register_arena_participant` | ✅ Fixed |
+| `record_battle_outcome` arena not signer | ✅ Fixed |
+| `record_battle_outcome` winner not validated | ✅ Fixed |
+| `record_memory_attestation` oracle signer not verified | ✅ Fixed |
+| `record_inference_result` config signer not verified | ✅ Fixed |
+| Winner payout account unbound | ✅ Fixed |
+
+---
+
+## Next Steps
+
+### Before Mainnet (P1)
+1. **Add `inference_fee` to Config** — wire from config instead of hardcoding `10_000_000`
+2. **Add local Anchor test suite** — LiteSVM-based unit tests for all handlers
+
+### Before Production (P2)
+3. **Remove dead `is_signer` field** — clean up Config struct
+4. **Add `.env.example`** — document `ORACLE_WALLET` and RPC env vars
+
+### Phase 3 Ready
+The program is solid. All critical security issues from prior passes are resolved. The protocol logic is well-structured. Once the hardcoded fee is made configurable and the local test suite is added, the path to deploy-to-mainnet opens up.
+
+---
+
+<p style="margin-top:40px;color:#888;font-size:0.85em">
+Review generated by review-and-iterate skill · 2026-05-01
+</p>
+</body>
+</html>

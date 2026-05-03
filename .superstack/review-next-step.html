@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Next Step Review — Agent Memory Protocol</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --surface: #13171c;
+      --surface-2: #1b2128;
+      --border: #2a323c;
+      --text: #f3f5f7;
+      --muted: #9aa6b2;
+      --red: #ff6b6b;
+      --amber: #f5b041;
+      --green: #4ade80;
+      --blue: #60a5fa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 20px 48px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 1.8rem;
+      margin: 0 0 8px;
+    }
+    h2 {
+      font-size: 0.95rem;
+      color: var(--muted);
+      font-weight: 500;
+      margin: 0 0 28px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+    }
+    .label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-right: 8px;
+    }
+    .high { background: rgba(245,176,65,0.14); color: var(--amber); }
+    .medium { background: rgba(96,165,250,0.14); color: var(--blue); }
+    .good { background: rgba(74,222,128,0.14); color: var(--green); }
+    .finding {
+      padding: 14px 0;
+      border-top: 1px solid var(--border);
+    }
+    .finding:first-of-type { border-top: 0; padding-top: 0; }
+    .finding-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .score {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .score strong {
+      display: block;
+      font-size: 1.2rem;
+      margin-top: 4px;
+    }
+    code {
+      color: var(--blue);
+      white-space: pre-wrap;
+    }
+    pre {
+      margin: 10px 0 0;
+      padding: 12px 14px;
+      background: #0f1318;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+    ul {
+      margin: 10px 0 0 20px;
+      padding: 0;
+    }
+    li { margin-bottom: 6px; }
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Next Step Review</h1>
+    <h2>Agent Memory Protocol · 2026-04-29</h2>
+
+    <section class="card">
+      <div class="label">Verdict</div>
+      <div>
+        The target-user and MVP rewrite is visible on the live surface now, but the protocol is still not launch-ready. The blockers are no longer broad product framing on the shipped page; they are protocol identity, payout, and ops hygiene invariants.
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="label">Scores</div>
+      <div class="score-grid">
+        <div class="score">Security<strong>C</strong></div>
+        <div class="score">Quality<strong>C</strong></div>
+        <div class="score">Ready For Launch<strong>No</strong></div>
+        <div class="score">Build Status<strong>Green*</strong></div>
+      </div>
+      <p class="muted">*Frontend build passes, but still emits a wallet-adapter dependency warning.</p>
+    </section>
+
+    <section class="card">
+      <div class="label">What Improved</div>
+      <ul>
+        <li>The current route is the trust-review flow, not the older generic memory demo shell: <code>frontend/app/page.tsx</code> mounts <code>TrustReviewPage</code>.</li>
+        <li>The live hero and metadata are now aligned to the narrower wedge: <code>verifiable memory provenance</code>, <code>wallet-aware agents</code>, and <code>high-trust Solana actions</code>.</li>
+        <li>The older April 24 blockers around browser instruction encoding, frontend build breakage, and oracle/config mismatch are fixed in the current code.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <div class="label">Findings</div>
+
+      <div class="finding">
+        <div class="finding-title"><span class="pill high">High</span>Inference receipts are keyed off a mutable global counter, so concurrent requests can orphan earlier receipts</div>
+        <div>
+          <code>request_inference</code> increments <code>agent.inference_count</code>, and <code>record_inference_result</code> derives the result PDA from the agent's current <code>inference_count</code>. If a second request lands before the oracle writes the first result, the first request no longer has a valid result PDA. The live UI also assumes this single-flight model and polls <code>agent.inference_count + 1</code>.
+        </div>
+        <ul>
+          <li>Locations: <code>agent-memory-protocol/programs/agent-memory-protocol/src/lib.rs:99</code>, <code>agent-memory-protocol/programs/agent-memory-protocol/src/lib.rs:282</code>, <code>agent-memory-protocol/programs/agent-memory-protocol/src/lib.rs:314</code>, <code>frontend/components/TrustReviewPage.tsx:761</code></li>
+          <li>Impact: one outstanding inference per agent is the only safe mode; retries or parallel requests can make a paid request impossible to settle correctly.</li>
+        </ul>
+        <pre><code>// Fix: give each request a stable ID and bind the result to that ID, not the live counter.
+pub fn request_inference(...) -&gt; Result&lt;()&gt; {
+    let agent = &mut ctx.accounts.agent;
+    let request_id = agent.inference_count;
+    agent.inference_count = agent.inference_count
+        .checked_add(1)
+        .ok_or(ErrorCode::MathOverflow)?;
+
+    let pending = &mut ctx.accounts.pending_inference;
+    pending.agent = agent.key();
+    pending.request_id = request_id;
+    pending.memory_slot = memory_slot;
+    pending.requester = ctx.accounts.user.key();
+    Ok(())
+}
+
+#[account(
+    init,
+    payer = payer,
+    space = 8 + state::InferenceResult::INIT_SPACE,
+    seeds = [b"inference", agent.key().as_ref(), &pending_inference.request_id.to_le_bytes()],
+    bump
+)]
+pub inference_result: Account&lt;'info, state::InferenceResult&gt;;</code></pre>
+      </div>
+
+      <div class="finding">
+        <div class="finding-title"><span class="pill high">High</span>Arena payouts are not bound to the declared winner</div>
+        <div>
+          <code>record_battle_outcome</code> verifies that <code>winner</code> is one of the registered participant agent PDAs, but it never verifies that <code>winner_account</code> belongs to that participant or its owner. The current test suite resolves a battle with <code>winner = agentPDA</code> and pays <code>payer.publicKey</code>, which proves the invariant is currently "oracle chooses any payout account" rather than "prize goes to the winner".
+        </div>
+        <ul>
+          <li>Locations: <code>agent-memory-protocol/programs/agent-memory-protocol/src/lib.rs:149</code>, <code>agent-memory-protocol/programs/agent-memory-protocol/src/lib.rs:426</code>, <code>agent-memory-protocol/tests/agent-memory-protocol.ts:792</code></li>
+          <li>Impact: payout accounting is not trustworthy even when the battle state says the winner is valid.</li>
+        </ul>
+        <pre><code>// Fix: store payout owners at registration time and bind the transfer target.
+pub struct Arena {
+    pub participant_a: Pubkey,
+    pub participant_a_owner: Pubkey,
+    pub participant_b: Pubkey,
+    pub participant_b_owner: Pubkey,
+    ...
+}
+
+if arena.participant_a == Pubkey::default() {
+    arena.participant_a = agent_key;
+    arena.participant_a_owner = ctx.accounts.participant.key();
+} else if arena.participant_b == Pubkey::default() {
+    arena.participant_b = agent_key;
+    arena.participant_b_owner = ctx.accounts.participant.key();
+}
+
+let expected_winner_account = if winner == arena.participant_a {
+    arena.participant_a_owner
+} else {
+    arena.participant_b_owner
+};
+require_keys_eq!(
+    ctx.accounts.winner_account.key(),
+    expected_winner_account,
+    ErrorCode::InvalidWinnerAccount
+);</code></pre>
+      </div>
+
+      <div class="finding">
+        <div class="finding-title"><span class="pill high">High</span>Oracle private keys and RPC credentials are still embedded in repo-controlled paths and defaults</div>
+        <div>
+          The repository contains duplicate oracle keypair JSON files, and the runtime/tests default to loading them directly. The devnet integration test also hardcodes an Alchemy RPC URL. That is not acceptable operational hygiene for anything promoted as trust-critical infrastructure.
+        </div>
+        <ul>
+          <li>Locations: <code>oracle/oracle-keypair.json</code>, <code>agent-memory-protocol/oracle/oracle-keypair.json</code>, <code>agent-memory-protocol/tests/agent-memory-protocol.ts:29</code>, <code>agent-memory-protocol/tests/agent-memory-protocol.ts:44</code>, <code>agent-memory-protocol/scripts/reset-config.mjs:15</code></li>
+          <li>Impact: leaked signing material, non-reproducible operator setup, and accidental dependence on one developer's devnet credentials.</li>
+        </ul>
+        <pre><code># Fix: rotate the current devnet oracle, remove committed key files, and force env-only configuration.
+# .gitignore
+.secrets/
+oracle/*.json
+agent-memory-protocol/oracle/*.json
+
+# .env.example
+ORACLE_WALLET=.secrets/oracle-keypair.json
+SOLANA_RPC=https://api.devnet.solana.com
+
+# runtime
+const oracleWalletPath = process.env.ORACLE_WALLET;
+if (!oracleWalletPath) {
+  throw new Error("ORACLE_WALLET must point to a local, non-committed keypair file");
+}</code></pre>
+      </div>
+
+      <div class="finding">
+        <div class="finding-title"><span class="pill medium">Medium</span>Admin tooling and docs are stale after the config-layout and MVP rewrite</div>
+        <div>
+          The live page now targets the narrower review workflow, but the operational tooling did not fully follow. <code>reset-config.mjs</code> still serializes only two pubkeys even though <code>reset_config</code> now takes three, and it decodes config with raw offsets. <code>CLAUDE.md</code> still advertises the wrong devnet program ID and older product framing.
+        </div>
+        <ul>
+          <li>Locations: <code>agent-memory-protocol/scripts/reset-config.mjs:24</code>, <code>agent-memory-protocol/scripts/reset-config.mjs:49</code>, <code>CLAUDE.md:80</code></li>
+          <li>Impact: the recovery/admin path is untrustworthy exactly where operators will need accuracy most.</li>
+        </ul>
+        <pre><code>// Fix reset-config.mjs to match the current instruction ABI.
+const data = Buffer.concat([
+  resetDisc,
+  serPubkey(oracleKeypair.publicKey),
+  serPubkey(feeTreasury),
+  serPubkey(enclaveId),
+]);
+
+// Do not decode config with hard-coded byte slices.
+// Reuse one shared decode helper or the IDL-generated coder everywhere.
+const config = decodeConfigAccount(info.data);</code></pre>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="label">Checks Run</div>
+      <pre><code>cargo check --manifest-path agent-memory-protocol/Cargo.toml
+npm run build</code></pre>
+    </section>
+
+    <section class="card">
+      <div class="label">Recommended Immediate Step</div>
+      <ol>
+        <li>Introduce stable inference request IDs or pending-request accounts before allowing another review request from the same agent.</li>
+        <li>Bind arena payouts to the winning participant's registered payout wallet.</li>
+        <li>Rotate and remove the committed oracle keypair files, then switch tests/scripts to env-only local secrets.</li>
+        <li>Repair <code>reset-config.mjs</code>, add <code>.env.example</code>, and sync the docs to the actual deployed program IDs and trust-review MVP.</li>
+      </ol>
+    </section>
+  </main>
+</body>
+</html>

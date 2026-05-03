@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Agent Memory Protocol Review + Fix Pass — 2026-04-30</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 32px; line-height: 1.5; color: #18212b; }
+      h1, h2, h3 { margin-bottom: 0.4rem; }
+      table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+      th, td { border: 1px solid #d6dde5; padding: 10px; text-align: left; vertical-align: top; }
+      th { background: #f4f7fa; }
+      code { background: #f4f7fa; padding: 0 4px; }
+      .ok { color: #126b39; font-weight: 700; }
+      .warn { color: #8a5a00; font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <h1>Agent Memory Protocol — Review + Fix Pass</h1>
+    <p><strong>Date:</strong> 2026-04-30</p>
+    <p><strong>Scope:</strong> on-chain payout binding, oracle/admin tooling hygiene, canonical homepage/onboarding path, and regression review after the roast-driven fix pass.</p>
+
+    <h2>Scores</h2>
+    <table>
+      <tr><th>Dimension</th><th>Score</th><th>Notes</th></tr>
+      <tr><td>Security</td><td>B</td><td>Winner payout binding and env-driven oracle tooling are fixed, but ops are still not launch-clean until the local oracle path is rotated and standardized.</td></tr>
+      <tr><td>Quality</td><td>B</td><td>Canonical product path is clearer and program/client state is more coherent, but fee configuration and docs generation still lag the protocol model.</td></tr>
+      <tr><td>Ready for Mainnet</td><td>No</td><td>Not blocked by the old payout bug anymore; still blocked by config/ops cleanup and incomplete launch verification.</td></tr>
+    </table>
+
+    <h2>Fixed in This Pass</h2>
+    <ul>
+      <li><span class="ok">Fixed:</span> <code>record_battle_outcome</code> now binds <code>winner_account</code> to the registered participant owner instead of any arbitrary system account.</li>
+      <li><span class="ok">Fixed:</span> arena state now persists participant owner pubkeys, and the browser client decodes them correctly.</li>
+      <li><span class="ok">Fixed:</span> admin tooling no longer assumes the stale two-pubkey <code>reset_config</code> layout; it serializes <code>(oracle, fee_treasury, enclave_id)</code> and can preserve existing on-chain values.</li>
+      <li><span class="ok">Fixed:</span> dev tooling and tests no longer default to repo-local oracle key material; <code>ORACLE_WALLET</code> is explicit and example env files are present.</li>
+      <li><span class="ok">Fixed:</span> the trust-review flow is now the canonical <code>/</code> route, <code>/desk</code> is the explicit secondary surface, and <code>/dev</code> redirects instead of hiding the better flow.</li>
+      <li><span class="ok">Fixed:</span> legacy copilot timeout messaging no longer pretends a missing oracle receipt is success.</li>
+    </ul>
+
+    <h2>Remaining Findings</h2>
+    <table>
+      <tr><th>Severity</th><th>Category</th><th>Finding</th><th>Suggested Fix</th></tr>
+      <tr>
+        <td>Medium</td>
+        <td>Correctness</td>
+        <td><code>request_inference</code> still hardcodes the 0.01 SOL fee and does not read an on-chain <code>inference_fee</code> setting.</td>
+        <td>Add <code>inference_fee: u64</code> to <code>Config</code>, initialize it once, and read it during fee transfer instead of hardcoding <code>10_000_000</code>.</td>
+      </tr>
+      <tr>
+        <td>Medium</td>
+        <td>Operations / Testing</td>
+        <td>The local nested <code>.env.local</code> still points <code>ORACLE_WALLET</code> at a nonexistent absolute path, so the devnet integration suite was not rerun in this pass.</td>
+        <td>Update the local env to a real operator-managed path, rotate the active devnet oracle if needed, and rerun <code>tests/agent-memory-protocol.ts</code>.</td>
+      </tr>
+      <tr>
+        <td>Low</td>
+        <td>Frontend Dependencies</td>
+        <td>The Next.js build still warns about unresolved <code>pino-pretty</code> in the wallet dependency stack.</td>
+        <td>Either install the optional dependency explicitly or alias/externalize it so production builds stay warning-free.</td>
+      </tr>
+    </table>
+
+    <h2>Verification</h2>
+    <ul>
+      <li><code>cargo check</code> in <code>agent-memory-protocol/</code>: passed</li>
+      <li><code>npx tsc -p tsconfig.json --noEmit</code> in <code>agent-memory-protocol/</code>: passed</li>
+      <li><code>npm run build</code> in <code>frontend/</code>: passed with existing <code>pino-pretty</code> warning</li>
+      <li>Devnet integration tests: not rerun because the configured <code>ORACLE_WALLET</code> path was stale</li>
+    </ul>
+  </body>
+</html>

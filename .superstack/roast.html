@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ROAST — Agent Memory Protocol (v2)</title>
+  <style>
+    :root {
+      --bg: #0a0a0a; --surface: #141414; --surface-2: #1e1e1e; --border: #2a2a2a;
+      --accent: #a78bfa; --text: #f5f5f5; --text-muted: #888; --green: #4ade80;
+      --red: #f87171; --yellow: #fbbf24; --font: 'SF Mono', 'Fira Code', Menlo, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font);
+           line-height: 1.6; padding: 40px 24px; max-width: 900px; margin: 0 auto; }
+    h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px;
+         background: linear-gradient(135deg, #4ade80, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    h2 { font-size: 0.9rem; font-weight: 400; color: var(--text-muted); margin-bottom: 28px; }
+
+    .verdict-banner { background: var(--surface); border: 1px solid var(--green);
+                      border-radius: 16px; padding: 24px 28px; margin-bottom: 28px; text-align: center; }
+    .verdict-text { font-size: 1.1rem; font-weight: 700; color: var(--text); line-height: 1.5; }
+    .verdict-sub { font-size: 0.82rem; color: var(--text-muted); margin-top: 8px; }
+
+    .score-table { width: 100%; border-collapse: collapse; margin-bottom: 28px; }
+    .score-table th { text-align: left; font-size: 0.65rem; color: var(--text-muted);
+                      text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+    .score-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 0.82rem; vertical-align: top; }
+    .score-table tr:last-child td { border-bottom: none; }
+    .score-val { font-weight: 700; min-width: 36px; }
+    .val-green { color: var(--green); }
+    .val-purple { color: var(--accent); }
+    .val-yellow { color: var(--yellow); }
+    .val-red { color: var(--red); }
+    .bar { display: flex; align-items: center; gap: 8px; }
+    .bar-track { flex: 1; height: 5px; background: var(--surface-2); border-radius: 3px; }
+    .bar-fill { height: 100%; border-radius: 3px; }
+
+    .issue-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+                 padding: 20px 24px; margin-bottom: 14px; border-left: 4px solid var(--yellow); }
+    .issue-num { font-size: 0.65rem; color: var(--yellow); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; margin-bottom: 4px; }
+    .issue-title { font-size: 0.95rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .issue-body { font-size: 0.82rem; color: var(--text); margin-bottom: 8px; }
+    .issue-cons { background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.2);
+                  border-radius: 8px; padding: 10px 14px; font-size: 0.78rem; color: var(--yellow); margin-bottom: 8px; }
+    .issue-fix { background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.2);
+                 border-radius: 8px; padding: 10px 14px; font-size: 0.78rem; color: var(--green); }
+
+    .sin-item { display: flex; gap: 12px; margin-bottom: 8px; align-items: flex-start; }
+    .sin-icon { width: 20px; height: 20px; border-radius: 50%; background: rgba(251,191,36,0.15);
+                color: var(--yellow); font-size: 0.65rem; font-weight: 700; display: flex;
+                align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+    .sin-text { font-size: 0.82rem; }
+
+    .fix-item { display: flex; gap: 14px; margin-bottom: 14px; align-items: flex-start; }
+    .fix-num { width: 28px; height: 28px; border-radius: 50%; font-size: 0.72rem; font-weight: 800;
+               display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; }
+    .fix-impact { background: var(--red); }
+    .fix-easy { background: var(--yellow); color: #000; }
+    .fix-existential { background: #6366f1; }
+    .fix-label { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; margin-bottom: 2px; }
+    .fix-action { font-size: 0.85rem; }
+    .fix-action strong { color: var(--text); }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; }
+    .section-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em;
+                    color: var(--text-muted); font-weight: 600; margin-bottom: 12px; }
+    .divider { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+    .footnote { font-size: 0.75rem; color: var(--text-muted); margin-top: 28px; text-align: center; }
+  </style>
+</head>
+<body>
+
+<h1>ROAST</h1>
+<h2>Agent Memory Protocol &nbsp;·&nbsp; Brutal Product Critique (v2) &nbsp;·&nbsp; April 2026</h2>
+
+<!-- Verdict -->
+<div class="verdict-banner">
+  <div class="verdict-text">The product is significantly better than it first appeared.<br/>But the core loop is half-built — and that half matters most.</div>
+  <div class="verdict-sub">Weighted Score: 71 / 110 — Strong MVP with focused gaps to fix</div>
+</div>
+
+<!-- Scorecard -->
+<div class="section-label">Dimension Scores</div>
+<table class="score-table">
+  <thead>
+    <tr>
+      <th>Dimension</th><th>Score</th><th>Visual</th><th>Justification</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Value Proposition</strong> <span style="color:var(--text-muted);font-size:0.65rem">(2x)</span></td>
+      <td><span class="score-val val-green">7</span></td>
+      <td class="bar"><div class="bar-track"><div class="bar-fill" style="width:70%;background:var(--green)"></div></div></td>
+      <td>The arena demo tells the story clearly: two agents, different memories, different predictions, proven on Solana. Anyone can understand it in 30 seconds. The tagline is embedded in the UI, not just the docs.</td>
+    </tr>
+    <tr>
+      <td><strong>Crypto Necessity</strong></td>
+      <td><span class="score-val val-green">9</span></td>
+      <td class="bar"><div class="bar-track"><div class="bar-fill" style="width:90%;background:var(--green)"></div></div></td>
+      <td>This is the strongest dimension. TEE remote attestation is verifiable because the hash is on Solana. Without blockchain you have no trust model, no audit trail, no settlement. Crypto is fundamental, not ornamental.</td>
+    </tr>
+    <tr>
+      <td><strong>Target User Clarity</strong></td>
+      <td><span class="score-val val-purple">7</span></td>
+      <td class="bar"><div class="bar-track"><div class="bar-fill" style="width:70%;background:var(--accent)"></div></div></td>
+      <td>Solana agent developers are the clear target. solana-agent-kit has 1.7k stars, Eliza is dominant, Lucid-L2 is building the same space. Can name the type of user. Could name specific people? Not yet — no community, no outreach channel.</td>
+    </tr>
+    <tr>
+      <td><strong>First-Time Experience</strong></td>
+      <td><span class="score-val val-purple">6</span></td>
+      <td class="bar"><div class="bar-track"><div class="bar-fill" style="width:60%;background:var(--accent)"></div></div></td>
+      <td>Wallet connects fast, tab shell shows two clear modes. Unconnected state shows value preview. Agent registration is smooth. But: the inference result never comes back — the first-time experience ends with a confirmed transaction and nothing to show for it.</td>
+    </tr>
+    <tr>
+      <td><strong>Core Loop</strong></td>
+      <td><span class="score-val val-yellow">5</span></td>
+      <td class="bar"><div class="bar-track"><div class="bar-fill" style="width:50%;background:var(--yellow)"></div></div></td>
+      <td>The loop is half-built. RequestInference sends a tx, pays 0.01 SOL, increments the counter — but no InferenceResult is ever read back and displayed. The most important output of the entire system never reaches the user. After the demo, there's no ongoing reason to return.</td>
+    </tr>
+    <tr>
+      <td><strong>Competitive Moat</strong></td>
+      <td><span class="score-val val-yellow">5</span></td>
+      <td class="bar"><div class="bar-track"><div class="bar-fill" style="width:50%;background:var(--yellow)"></div></div></td>
+      <td>TEE complexity is the moat — but it's simulated. A dev can read mock-oracle.py in 10 minutes and replicate the "attestation" in Python. The real moat (Phala integration, AWS Nitro) is months away. Lucid-L2 is on devnet, broader scope, not a direct threat yet. Window is open.</td>
+    </tr>
+    <tr>
+      <td><strong>Technical Execution</strong></td>
+      <td><span class="score-val val-green">7</span></td>
+      <td class="bar"><div class="bar-track"><div class="bar-fill" style="width:70%;background:var(--green)"></div></div></td>
+      <td>Solid anchor program, security-first design, custom browser-safe protocol client (no Anchor bloat), correct account decoders, test suite with idempotent devnet tests. Devnet-only, unaudited, mock oracle — but what exists is well-built.</td>
+    </tr>
+    <tr>
+      <td><strong>Naming &amp; Messaging</strong></td>
+      <td><span class="score-val val-purple">6</span></td>
+      <td class="bar"><div class="bar-track"><div class="bar-fill" style="width:60%;background:var(--accent)"></div></div></td>
+      <td>"Agent Memory Protocol" is accurate but generic. "Solana TEE Oracle" is the tagline in the UI. No product URL, no landing page for external visitors, no README. Hackathon judges will find it in the repo — but nobody else will.</td>
+    </tr>
+    <tr>
+      <td><strong>Monetization Path</strong></td>
+      <td><span class="score-val val-yellow">5</span></td>
+      <td class="bar"><div class="bar-track"><div class="bar-fill" style="width:50%;background:var(--yellow)"></div></div></td>
+      <td>On-chain fee model (0.01 SOL per inference, arena entrance fees) is sketched. No revenue yet, no unit economics, no validated willingness to pay. "On-chain fees" is a mechanism, not a business plan. Hackathon grant dependency risk is real.</td>
+    </tr>
+    <tr>
+      <td><strong>Market Timing</strong></td>
+      <td><span class="score-val val-green">8</span></td>
+      <td class="bar"><div class="bar-track"><div class="bar-fill" style="width:80%;background:var(--green)"></div></div></td>
+      <td>Best part of this product. Agentic AI on Solana is hot. Clude has no TEE, no oracle. Lucid-L2 is devnet-only with broad scope. The window is open and you're positioned correctly. Hackathon funding pipeline is active. This is the right time.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;margin-bottom:28px">
+  <div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Weighted Total</div>
+  <div style="font-size:1.6rem;font-weight:800;color:var(--green)">71 / 110</div>
+  <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px">Strong MVP — fix the weak spots and you're competitive</div>
+</div>
+
+<!-- Worst Issues -->
+<div class="divider"></div>
+<div class="section-label">The Worst Issues</div>
+
+<div class="issue-card">
+  <div class="issue-num">ISSUE #1 — Core Loop Broken</div>
+  <div class="issue-title">RequestInference sends a transaction, pays 0.01 SOL, but the oracle result never comes back.</div>
+  <div class="issue-body">
+    The user fills in a prompt, clicks "Request Inference", the tx confirms on-chain — and then... nothing. The InferenceResult account is created on-chain by the mock oracle, but ProtocolTab never reads it back and displays it to the user. The most important output of the entire system — what the oracle actually said — is completely invisible.
+  </div>
+  <div class="issue-cons">
+    <strong>Why it matters:</strong> The user just paid 0.01 SOL and has no idea if the oracle processed their request, what it returned, or whether their agent got smarter. They see a tx confirmed and a counter incremented. That's not a product — that's a ledger entry. Every inference request should show: the oracle's response, the attestation hash proving it ran in the TEE, and the memory hash showing what context was used.
+  </div>
+  <div class="issue-fix">
+    <strong>What good looks like:</strong> After requestInference, poll for the InferenceResult account. Display: prediction text, confidence score, attestation hash (truncated + copy button), memory hash, Solscan link. This completes the core loop and makes the 0.01 SOL fee feel like it accomplished something.
+  </div>
+</div>
+
+<div class="issue-card" style="border-left-color: var(--text-muted);">
+  <div class="issue-num" style="color:var(--text-muted)">ISSUE #2 — No Return Path</div>
+  <div class="issue-title">After the demo, there's nothing that brings a developer back on day 3.</div>
+  <div class="issue-body">
+    The arena leaderboard is empty. No agent registry to browse. No inference history to explore. The demo proves the concept but doesn't build a habit. A developer runs it once, sees two predictions, and closes the tab. What triggers them to open the app again? Nothing.
+  </div>
+  <div class="issue-cons">
+    <strong>Why it matters:</strong> Without retention, you can't build a user base. Without users who return, you can't gather the inference history and arena benchmark data that forms your moat. You end up with infrastructure that people visit once and forget about. The arena demo is a proof of concept, not a product with a retention mechanic.
+  </div>
+  <div class="issue-fix">
+    <strong>What good looks like:</strong> Agent leaderboards sorted by arena win rate. Public inference history showing recent predictions + attestation hashes. A "challenge a friend" deep link that creates a shareable arena. Notifications when your agent is challenged. These turn a demo into a product people check daily.
+  </div>
+</div>
+
+<div class="issue-card" style="border-left-color: var(--text-muted);">
+  <div class="issue-num" style="color:var(--text-muted)">ISSUE #3 — Oracle Opaque</div>
+  <div class="issue-title">The oracle daemon is a black box. If it crashes, nobody knows.</div>
+  <div class="issue-body">
+    The oracle runs as a Python process separate from the Next.js app. It polls devnet every N seconds. If it crashes or falls behind, users submit inference requests, transactions confirm, but no InferenceResult ever appears. The user has no way to know if their request is pending, processed, or dead. No health check endpoint, no status indicator in the UI.
+  </div>
+  <div class="issue-cons">
+    <strong>Why it matters:</strong> Every user who requests inference and gets no result will assume the product is broken — not that the oracle crashed. This is the exact moment where trust is lost. A simple "Oracle: Online" pill in the header, fetched via a health endpoint, would prevent this. Without it, you have silent failures that look like product failures.
+  </div>
+  <div class="issue-fix">
+    <strong>What good looks like:</strong> A `/health` endpoint on the oracle daemon. A small "Oracle: Online/Offline/Processing" pill in the TabShell header. If the oracle is offline, show a warning before the user requests inference: "Oracle is offline — inference requests will be queued."
+  </div>
+</div>
+
+<div class="issue-card" style="border-left-color: var(--text-muted);">
+  <div class="issue-num" style="color:var(--text-muted)">ISSUE #4 — Deterministic Inference Is Weak</div>
+  <div class="issue-title">The mock oracle's "inference" is just keyword matching. That won't survive a demo to a technical audience.</div>
+  <div class="issue-body">
+    The prediction logic in mock-oracle.py is: count keywords like "crash", "liquidation", "rally" in memory events → output a hardcoded string. An agent that's seen 3 black swan events gets "RISK-OFF". That's not inference — that's a lookup table. A hackathon judge or developer who reads the code will immediately see this and conclude the TEE inference claim is fake.
+  </div>
+  <div class="issue-cons">
+    <strong>Why it matters:</strong> "TEE-verified inference" is the core claim. If the inference is deterministic keyword matching, the TEE is irrelevant — the output is predetermined by the input keywords. The only thing the TEE adds is a hash of the lookup table's output. That's not what "inference" means.
+  </div>
+  <div class="issue-fix">
+    <strong>What good looks like:</strong> At minimum, make the deterministic logic less obviously a lookup table — add some randomization, blend multiple signals, or introduce timing variance. In production: real LLM API calls inside the TEE enclave with actual model responses. The arena demo already works conceptually — just needs less obviously mechanical outputs.
+  </div>
+</div>
+
+<div class="issue-card" style="border-left-color: var(--text-muted);">
+  <div class="issue-num" style="color:var(--text-muted)">ISSUE #5 — No README, No External Distribution</div>
+  <div class="issue-title">The product doesn't exist to anyone who hasn't been told about it.</div>
+  <div class="issue-body">
+    A visitor lands on the repo. No README. CLAUDE.md is for the AI. The hackathon submission page has no link to a live demo or a product page. There's no Twitter presence, no demo video, no landing page. The arena demo is genuinely compelling — but nobody sees it because there's no surface for discovery.
+  </div>
+  <div class="issue-cons">
+    <strong>Why it matters:</strong> Hackathon judges evaluate dozens of projects. The ones with a demo URL, a screenshot in the README, and a "try it now" link get attention. Projects that require "read the code to understand it" get skipped. Your best product moment (the arena demo) is buried in a Next.js app that requires `npm run dev` to see.
+  </div>
+  <div class="issue-fix">
+    <strong>What good looks like:</strong> A README with: one-sentence tagline, screenshot of the arena demo, three-step quick start, links to the devnet deployed app. A public URL for the Next.js app (deploy to Vercel). Even a Loom demo video in the hackathon submission would dramatically increase the conversion rate from "visited" to "understood."
+  </div>
+</div>
+
+<!-- Common Sins -->
+<div class="divider"></div>
+<div class="section-label">Common Crypto Product Sins Detected</div>
+<div class="card">
+  <div class="sin-item">
+    <div class="sin-icon">⚠</div>
+    <div class="sin-text"><strong>Grant-dependent risk:</strong> No revenue, no validated willingness to pay. The business model is "hackathon wins + grants." This is a real risk if grants dry up before the fee model is validated.</div>
+  </div>
+  <div class="sin-item">
+    <div class="sin-icon">⚠</div>
+    <div class="sin-text"><strong>Deterministic "inference" undermines the TEE claim:</strong> The mock oracle's prediction is a keyword lookup, not inference. The TEE adds nothing if the output is predetermined. This will be exposed on demo day.</div>
+  </div>
+  <div class="sin-item">
+    <div class="sin-icon">⚠</div>
+    <div class="sin-text"><strong>No retention loop:</strong> After the arena demo, there's no reason to return. The demo is a proof of concept, not a habit-forming product. Without return users, the data moat never develops.</div>
+  </div>
+  <div class="sin-item">
+    <div class="sin-icon">⚠</div>
+    <div class="sin-text"><strong>Oracle as a black box:</strong> Silent failures look like product failures. If the oracle crashes, users submit inference requests that go into a void. Trust is lost at the most critical moment.</div>
+  </div>
+</div>
+
+<!-- Fix These Now -->
+<div class="divider"></div>
+<div class="section-label">Fix These Now</div>
+
+<div class="card">
+  <div class="fix-item">
+    <div class="fix-num fix-impact">1</div>
+    <div class="fix-action">
+      <div class="fix-label" style="color:var(--red)">Highest Impact — Display Inference Results</div>
+      <strong>Read the InferenceResult account after requestInference and display it.</strong> Show: prediction text, confidence, attestation hash (copyable), memory hash, Solscan link. This completes the core loop and justifies the 0.01 SOL fee. Without this, the product is half-built and users feel cheated.
+    </div>
+  </div>
+  <div class="fix-item">
+    <div class="fix-num fix-easy">2</div>
+    <div class="fix-action">
+      <div class="fix-label" style="color:var(--yellow)">Easiest Win — Oracle Health Indicator</div>
+      <strong>Add a /health endpoint to the oracle daemon and a "Oracle: Online" pill in the TabShell header.</strong> If the oracle is down, warn the user before they pay for an inference that won't be processed. ~2 hours of work. Prevents the most damaging silent failure.
+    </div>
+  </div>
+  <div class="fix-item">
+    <div class="fix-num fix-existential">3</div>
+    <div class="fix-action">
+      <div class="fix-label" style="color:#6366f1">Existential — Demo Credibility</div>
+      <strong>Stop calling it "TEE-verified inference" until the inference is actually non-deterministic.</strong> Rename the claim to "TEE-attested memory" for now — the attestation hash is real, the inference is not. Add a roadmap page showing mock → deterministic → LLM → TEE-LLM phases with dates. Honesty survives demo day; hype doesn't.
+    </div>
+  </div>
+</div>
+
+<p class="footnote">ROAST v2 · agent-memory-protocol · April 2026 · Score: 71/110 · Verdict: Strong MVP with focused gaps</p>
+</body>
+</html>

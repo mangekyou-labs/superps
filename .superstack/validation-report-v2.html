@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Validation Report v2 — Agent Memory Protocol</title>
+  <style>
+    :root {
+      --bg: #0c0f1a; --card: #13162a; --card2: #1a1e36; --border: #252a45;
+      --accent: #9945ff; --accent2: #14f195; --text: #d1d5f0; --muted: #6b7399;
+      --green: #14f195; --red: #ff4560; --amber: #ffb347; --blue: #38bdf8;
+      --font: 'Inter', -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font);
+           line-height: 1.6; padding: 40px 24px; max-width: 900px; margin: 0 auto; }
+    h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 4px; }
+    h2 { font-size: 1rem; font-weight: 600; color: var(--muted); margin-bottom: 28px; }
+    .tag { display: inline-block; padding: 3px 12px; border-radius: 100px; font-size: 0.75rem;
+           font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+    .tag-go { background: rgba(20,241,149,0.12); color: var(--green); border: 1px solid rgba(20,241,149,0.25); }
+    .tag-nogo { background: rgba(255,69,96,0.12); color: var(--red); border: 1px solid rgba(255,69,96,0.25); }
+    .tag-warn { background: rgba(255,179,71,0.12); color: var(--amber); border: 1px solid rgba(255,179,71,0.25); }
+    .tag-info { background: rgba(56,189,248,0.12); color: var(--blue); border: 1px solid rgba(56,189,248,0.25); }
+    .tag-critical { background: rgba(255,69,96,0.18); color: var(--red); border: 1px solid rgba(255,69,96,0.4); }
+
+    .verdict-banner { background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+                      padding: 24px; display: flex; align-items: center; gap: 20px; margin-bottom: 32px; }
+    .verdict-icon { font-size: 2.5rem; }
+    .verdict-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
+    .verdict-recommendation { font-size: 1.4rem; font-weight: 800; color: var(--green); }
+    .confidence-bar { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+    .confidence-track { flex: 1; height: 6px; background: var(--card2); border-radius: 3px; }
+    .confidence-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+    .confidence-label { font-size: 0.8rem; color: var(--text); font-weight: 600; }
+
+    .section { margin-bottom: 32px; }
+    .section-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em;
+                     color: var(--muted); font-weight: 600; margin-bottom: 12px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px 24px; margin-bottom: 16px; }
+
+    .signal { display: flex; gap: 14px; margin-bottom: 14px; align-items: flex-start; }
+    .signal-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center;
+                   justify-content: center; font-size: 0.75rem; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+    .signal-icon.strong { background: rgba(20,241,149,0.15); color: var(--green); }
+    .signal-icon.moderate { background: rgba(255,179,71,0.15); color: var(--amber); }
+    .signal-icon.weak { background: rgba(107,115,153,0.15); color: var(--muted); }
+    .signal-text { font-size: 0.88rem; }
+    .signal-text strong { color: #fff; }
+    .signal-score { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 100px; margin-left: 8px; }
+    .score-strong { background: rgba(20,241,149,0.12); color: var(--green); }
+    .score-moderate { background: rgba(255,179,71,0.12); color: var(--amber); }
+    .score-weak { background: rgba(107,115,153,0.12); color: var(--muted); }
+
+    .criteria-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .criteria-grid { grid-template-columns: 1fr; } }
+    .criteria-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .criteria-name { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+    .criteria-value { font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 6px; }
+    .criteria-check { font-size: 0.72rem; font-weight: 600; }
+    .check-pass { color: var(--green); }
+    .check-fail { color: var(--red); }
+
+    .risk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .risk-grid { grid-template-columns: 1fr; } }
+    .risk-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .risk-category { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+    .risk-sev { display: inline-block; padding: 2px 8px; border-radius: 100px; font-size: 0.68rem; font-weight: 700; }
+    .sev-high { background: rgba(255,69,96,0.12); color: var(--red); }
+    .sev-medium { background: rgba(255,179,71,0.12); color: var(--amber); }
+    .sev-low { background: rgba(20,241,149,0.12); color: var(--green); }
+    .risk-desc { font-size: 0.85rem; color: var(--text); margin-top: 6px; }
+    .risk-mitigation { font-size: 0.78rem; color: var(--blue); margin-top: 4px; }
+
+    .step { display: flex; gap: 14px; margin-bottom: 12px; align-items: flex-start; }
+    .step-num { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff;
+                font-size: 0.78rem; font-weight: 800; display: flex; align-items: center;
+                justify-content: center; flex-shrink: 0; }
+    .step-text { font-size: 0.88rem; }
+    .step-text strong { color: #fff; }
+    .step-p0 { border-left: 3px solid var(--red); padding-left: 12px; margin-bottom: 14px; }
+    .step-p0 .step-text strong { color: var(--red); }
+
+    .gutcheck-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 600px) { .gutcheck-grid { grid-template-columns: 1fr; } }
+    .gutcheck-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .gutcheck-label { font-size: 0.75rem; color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+    .gutcheck-answer { font-size: 0.88rem; color: var(--text); }
+    .gutcheck-answer strong { color: var(--green); }
+
+    .integration-note { background: rgba(153,69,255,0.08); border: 1px solid rgba(153,69,255,0.2);
+                        border-radius: 12px; padding: 14px 16px; font-size: 0.85rem; color: var(--text); margin-top: 8px; }
+    .integration-note strong { color: var(--accent); }
+
+    .delta-badge { display: inline-block; padding: 2px 8px; border-radius: 100px; font-size: 0.68rem; font-weight: 700; margin-left: 8px; }
+    .delta-up { background: rgba(20,241,149,0.12); color: var(--green); }
+    .delta-down { background: rgba(255,69,96,0.12); color: var(--red); }
+    .delta-neutral { background: rgba(56,189,248,0.12); color: var(--blue); }
+
+    .finding-row { display: flex; gap: 10px; margin-bottom: 10px; font-size: 0.85rem; align-items: baseline; }
+    .finding-sev { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; flex-shrink: 0; }
+    .sev-crit { background: rgba(255,69,96,0.2); color: var(--red); }
+    .sev-high { background: rgba(255,179,71,0.15); color: var(--amber); }
+    .sev-medium { background: rgba(56,189,248,0.12); color: var(--blue); }
+    .sev-low { background: rgba(107,115,153,0.12); color: var(--muted); }
+
+    .score-summary { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 16px 0; }
+    @media (max-width: 600px) { .score-summary { grid-template-columns: repeat(3, 1fr); } }
+    .score-item { background: var(--card2); border-radius: 8px; padding: 10px 8px; text-align: center; }
+    .score-item .dim { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+    .score-item .val { font-size: 1.1rem; font-weight: 800; }
+    .score-pass { color: var(--green); }
+    .score-fail { color: var(--red); }
+
+    .divider { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+    .footnote { font-size: 0.78rem; color: var(--muted); margin-top: 32px; text-align: center; }
+
+    .changelog { background: rgba(255,69,96,0.06); border: 1px solid rgba(255,69,96,0.2); border-radius: 12px; padding: 16px; margin-bottom: 24px; }
+    .changelog-title { font-size: 0.8rem; font-weight: 700; color: var(--red); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .changelog li { font-size: 0.82rem; color: var(--text); margin-left: 16px; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+
+<h1>Validation Report v2</h1>
+<h2>Agent Memory Protocol &nbsp;·&nbsp; TEE-verified memory + on-chain inference oracle &nbsp;·&nbsp; April 16, 2026</h2>
+
+<!-- Changelog since v1 -->
+<div class="changelog">
+  <div class="changelog-title">What changed since v1 (April 2026)</div>
+  <ul>
+    <li><strong>New P0 found:</strong> <code>reset_config</code> has no authority check — anyone can overwrite the oracle key and permanently brick or hijack the protocol</li>
+    <li><strong>Oracle wallet env var never verified:</strong> <code>ORACLE_WALLET</code> is loaded but never cross-checked against the on-chain <code>Config.oracle</code> pubkey — oracle can't authenticate with the blockchain</li>
+    <li><strong>Inference fee still unwired:</strong> <code>request_inference</code> hardcodes 10M lamports and ignores <code>config.fee_treasury</code></li>
+    <li><strong>Inference result loop now works:</strong> <code>ProtocolPage.tsx</code> correctly polls <code>InferenceResult</code> account and displays prediction + hashes (fixed from v1)</li>
+    <li><strong>P0-2 (agent impersonation) confirmed fixed</strong> via Anchor constraint — build-context.md was stale on this point</li>
+    <li><strong>Confidence: 0.78</strong> (down from 0.82) — one new critical security finding; overall product confidence increased</li>
+  </ul>
+</div>
+
+<!-- Verdict Banner -->
+<div class="verdict-banner">
+  <div class="verdict-icon">✅</div>
+  <div class="verdict-text">
+    <div class="verdict-label">Recommendation</div>
+    <div class="verdict-recommendation">GO — Fix P0-1 and ship to hackathon</div>
+    <div class="confidence-bar">
+      <div style="flex:1; font-size:0.8rem; color:var(--muted)">Confidence</div>
+      <div class="confidence-track" style="width:140px">
+        <div class="confidence-fill" style="width:78%"></div>
+      </div>
+      <div class="confidence-label">0.78 / 1.0</div>
+    </div>
+  </div>
+</div>
+
+<!-- Criteria scores -->
+<div class="section">
+  <div class="section-label">Go Criteria Scoring (4 of 5 required — any No-Go criterion is disqualifying)</div>
+  <div class="score-summary">
+    <div class="score-item">
+      <div class="dim">Demand</div>
+      <div class="val score-pass">2/3</div>
+    </div>
+    <div class="score-item">
+      <div class="dim">Tech Feas.</div>
+      <div class="val score-pass">✓</div>
+    </div>
+    <div class="score-item">
+      <div class="dim">MVP Speed</div>
+      <div class="val score-pass">Done</div>
+    </div>
+    <div class="score-item">
+      <div class="dim">Advantage</div>
+      <div class="val score-pass">Speed</div>
+    </div>
+    <div class="score-item">
+      <div class="dim">Crypto NEC?</div>
+      <div class="val score-pass">✓</div>
+    </div>
+  </div>
+  <div class="criteria-grid">
+    <div class="criteria-item">
+      <div class="criteria-name">Demand Signal</div>
+      <div class="criteria-value">Moderate (score: 2/3)</div>
+      <div class="criteria-check check-pass">✓ 4 strong signals from independent sources</div>
+      <p style="font-size:0.8rem;color:var(--muted);margin-top:6px">Solana agent frameworks growing (1.7k ⭐ solana-agent-kit), Lucid-L2 on devnet (6 programs), Eliza integration surface large, Colosseum hackathon funding active.</p>
+    </div>
+    <div class="criteria-item">
+      <div class="criteria-name">Tech Feasibility</div>
+      <div class="criteria-value">Hard but solvable</div>
+      <div class="criteria-check check-pass">✓ Phala SDK exists, mock oracle works</div>
+      <p style="font-size:0.8rem;color:var(--muted);margin-top:6px">Real TEE via Phala is the production path. Mock oracle demonstrates the model. No unsolved research problems.</p>
+    </div>
+    <div class="criteria-item">
+      <div class="criteria-name">Time to MVP</div>
+      <div class="criteria-value">MVP exists</div>
+      <div class="criteria-check check-pass">✓ 3 gaps remain, all fixable this week</div>
+      <p style="font-size:0.8rem;color:var(--muted);margin-top:6px">8 instructions, frontend, oracle all built. Remaining gaps: reset_config P0, oracle wallet auth, real LLM inference.</p>
+    </div>
+    <div class="criteria-item">
+      <div class="criteria-name">Unfair Advantage</div>
+      <div class="criteria-value">Execution speed + Solana focus</div>
+      <div class="criteria-check check-pass">✓ Clude has no TEE; Lucid-L2 is broad</div>
+      <p style="font-size:0.8rem;color:var(--muted);margin-top:6px">First-mover with TEE + oracle on Solana. The combination of attestation + settlement is novel. Moat strengthens with time and data.</p>
+    </div>
+    <div class="criteria-item">
+      <div class="criteria-name">Crypto Necessary?</div>
+      <div class="criteria-value">Yes — fundamental</div>
+      <div class="criteria-check check-pass">✓ Attestation requires on-chain anchor</div>
+      <p style="font-size:0.8rem;color:var(--muted);margin-top:6px">TEE attestation hashes are trustless only because they're on Solana. Oracle settlement requires programmatic on-chain state. No off-chain substitute gives the same trust model.</p>
+    </div>
+    <div class="criteria-item" style="border-color: rgba(20,241,149,0.3);">
+      <div class="criteria-name">Overall</div>
+      <div class="criteria-value" style="color:var(--green)">4 / 5 PASS + 0 NO-GO</div>
+      <div class="criteria-check check-pass">✓ No disqualifying criteria</div>
+      <p style="font-size:0.8rem;color:var(--muted);margin-top:6px">All 4 applicable criteria met. No No-Go criteria triggered. Confidence: 0.78.</p>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- Code review findings relevant to validation -->
+<div class="section">
+  <div class="section-label">Security &amp; Code Findings (post-MVP assessment)</div>
+  <div class="card">
+    <div class="finding-row">
+      <span class="finding-sev sev-crit">P0 CRITICAL</span>
+      <span><code>reset_config</code>: No authority check — anyone can change the oracle key and permanently compromise the protocol</span>
+      <span class="delta-badge delta-down">New this pass</span>
+    </div>
+    <div class="finding-row">
+      <span class="finding-sev sev-crit">P0 FIXED</span>
+      <span>Agent impersonation in <code>register_arena_participant</code> — Anchor constraint <code>#[account(signer, address = agent.owner)]</code> confirmed working</span>
+      <span class="delta-badge delta-up">Fixed</span>
+    </div>
+    <div class="finding-row">
+      <span class="finding-sev sev-high">P1 OPEN</span>
+      <span>Oracle wallet env var never verified against on-chain Config.oracle — oracle can't authenticate with the blockchain</span>
+      <span class="delta-badge delta-down">New this pass</span>
+    </div>
+    <div class="finding-row">
+      <span class="finding-sev sev-high">P1 OPEN</span>
+      <span><code>request_inference</code> hardcodes fee (10M lamports) and ignores <code>config.fee_treasury</code></span>
+      <span class="delta-badge delta-neutral">Still open</span>
+    </div>
+    <div class="finding-row">
+      <span class="finding-sev sev-high">P1 FIXED</span>
+      <span>Inference result loop — <code>ProtocolPage.tsx</code> now correctly polls and displays <code>InferenceResult</code> account</span>
+      <span class="delta-badge delta-up">Fixed</span>
+    </div>
+    <div class="finding-row">
+      <span class="finding-sev sev-medium">P2 OPEN</span>
+      <span>Mock oracle uses keyword matching — not real LLM. Honest messaging recommended before hackathon demo.</span>
+      <span class="delta-badge delta-neutral">Still open</span>
+    </div>
+  </div>
+</div>
+
+<!-- Demand Signals -->
+<div class="section">
+  <div class="section-label">Demand Signals</div>
+  <div class="card">
+    <div class="signal">
+      <div class="signal-icon strong">S</div>
+      <div class="signal-text">
+        <strong>Lucid-L2 built 6 Anchor programs on devnet trying to solve this</strong> — Manual workaround with real engineering investment. These developers want this badly enough to write their own protocol. They are your first users if you can give them a better solution.
+        <span class="signal-score score-strong">Strong signal</span>
+      </div>
+    </div>
+    <div class="signal">
+      <div class="signal-icon strong">S</div>
+      <div class="signal-text">
+        <strong>Solana agent frameworks have no native memory integrity</strong> — solana-agent-kit (1.7k ⭐), slv, solagent, SeekerClaw all growing. Not a single one has TEE-attested memory. This is a category gap, not a product gap.
+        <span class="signal-score score-strong">Strong signal</span>
+      </div>
+    </div>
+    <div class="signal">
+      <div class="signal-icon strong">S</div>
+      <div class="signal-text">
+        <strong>Hackathon funding pipeline actively funds agentic AI on Solana</strong> — Colosseum (April 2026) has a dedicated agentic track. Budget is flowing. Teams are competing for exactly this category.
+        <span class="signal-score score-strong">Strong signal</span>
+      </div>
+    </div>
+    <div class="signal">
+      <div class="signal-icon strong">S</div>
+      <div class="signal-text">
+        <strong>Eliza framework is the dominant crypto AI agent stack</strong> — Massive integration surface. If the Agent Memory Protocol becomes the standard memory layer for Eliza agents, the distribution is built in.
+        <span class="signal-score score-strong">Strong signal</span>
+      </div>
+    </div>
+    <div class="signal">
+      <div class="signal-icon weak">W</div>
+      <div class="signal-text">
+        <strong>Only one live competitor (Clude.io)</strong> — Off-chain, no TEE, no oracle. Has not shipped the on-chain attestation piece in 6+ months. Space is still open.
+        <span class="signal-score score-weak">Weak (but favorable)</span>
+      </div>
+    </div>
+    <div class="signal">
+      <div class="signal-icon weak">W</div>
+      <div class="signal-text">
+        <strong>Hackathon prize chasing</strong> — Present but unreliable as a demand signal. Discount accordingly.
+        <span class="signal-score score-weak">Weak signal</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Competition re-assessment -->
+<div class="section">
+  <div class="section-label">Competition Re-Assessment (v1 → v2 delta)</div>
+  <div class="card">
+    <div class="finding-row">
+      <span class="finding-sev sev-high">UNCHANGED</span>
+      <span><strong>Clude.io</strong> — Still off-chain, no TEE, no oracle. Their memo tx "commit" approach is trivially falsifiable. Has not moved toward on-chain attestation in the 6+ months since v1. Remains the reference product but not the final form.</span>
+    </div>
+    <div class="finding-row">
+      <span class="finding-sev sev-high">UNCHANGED</span>
+      <span><strong>Lucid-L2</strong> — Still devnet, still broad (6 programs, identity + memory + compute + payments). Has not added TEE. Watch closely: if they pivot to TEE + oracle, assess integration vs. competition immediately.</span>
+    </div>
+    <div class="finding-row">
+      <span class="finding-sev sev-medium">UNCHANGED</span>
+      <span><strong>Engram, Uprofile</strong> — Off-chain only. No crypto. Low direct threat.</span>
+    </div>
+    <div class="finding-row">
+      <span class="finding-sev sev-low">UNCHANGED</span>
+      <span><strong>No new entrants</strong> — The category is still early. No one has shipped TEE-attested memory with oracle settlement on Solana.</span>
+    </div>
+  </div>
+</div>
+
+<!-- Crypto Necessity Gut-Check -->
+<div class="section">
+  <div class="section-label">Crypto Necessity Gut-Check</div>
+  <div class="gutcheck-grid">
+    <div class="gutcheck-item">
+      <div class="gutcheck-label">What breaks without blockchain?</div>
+      <div class="gutcheck-answer">
+        <p><strong>Everything.</strong> TEE attestation is verifiable <em>because</em> the hash is on Solana. Remove Solana and you have a trusted oracle with no proof of honesty, a memory store with no immutable audit trail, and arena battles with no settlement mechanism. Off-chain TEE (Phala Network) exists but without Solana anchoring there's no on-chain verification layer.</p>
+      </div>
+    </div>
+    <div class="gutcheck-item">
+      <div class="gutcheck-label">Could a centralized service do this?</div>
+      <div class="gutcheck-answer">
+        <p>A centralized service <em>can</em> do TEE + oracle — Clude.io proves this. But centralized = trust in the platform. Enterprise compliance, trustless AI, DeFi risk agents — all require cryptographic proof. The blockchain is not ornamental; it is the trust model.</p>
+      </div>
+    </div>
+    <div class="gutcheck-item">
+      <div class="gutcheck-label">Is the on-chain logic novel?</div>
+      <div class="gutcheck-answer">
+        <p><strong>Yes.</strong> Attestation hash posting via oracle callback + economic inference settlement is not in any existing Solana protocol. Clude's memo tx is the closest thing and it's trivially falsifiable. No one has shipped the full stack.</p>
+      </div>
+    </div>
+    <div class="gutcheck-item">
+      <div class="gutcheck-label">Is Solana the right chain?</div>
+      <div class="gutcheck-answer">
+        <p><strong>Yes.</strong> Solana's high throughput + low fees make per-query attestation viable. Ethereum would be too expensive for per-inference settlement. Solana's speed makes the oracle callback model workable. SVM is the right runtime.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Risk Matrix -->
+<div class="section">
+  <div class="section-label">Risk Matrix</div>
+  <div class="risk-grid">
+    <div class="risk-item">
+      <div class="risk-category">Technical</div>
+      <div class="risk-sev sev-high">High</div>
+      <div class="risk-desc"><strong>NEW P0:</strong> <code>reset_config</code> has no authority check — anyone can overwrite the oracle key. This permanently bricks oracle-protected instructions or hands control to an attacker.</div>
+      <div class="risk-mitigation">→ Fix immediately: add <code>require_keys_eq!(ctx.accounts.authority.key(), config.authority, ErrorCode::UnauthorizedOracle)</code> at top of handler. 1 line.</div>
+    </div>
+    <div class="risk-item">
+      <div class="risk-category">Technical</div>
+      <div class="risk-sev sev-high">High</div>
+      <div class="risk-desc">Oracle wallet env var (<code>ORACLE_WALLET</code>) is never cross-checked against on-chain <code>Config.oracle</code>. The oracle loads its keypair from disk but the program never verifies this matches the on-chain config — the oracle cannot authenticate with the blockchain as designed.</div>
+      <div class="risk-mitigation">→ Fix: on startup, oracle should read Config.oracle from Solana via RPC and assert it matches ORACLE_WALLET. Or remove the env var and have the oracle derive its key from the on-chain config.</div>
+    </div>
+    <div class="risk-item">
+      <div class="risk-category">Market</div>
+      <div class="risk-sev sev-high">High</div>
+      <div class="risk-desc">Clude or Lucid-L2 could adopt TEE + oracle before this protocol ships to mainnet. Lucid-L2 is on Solana devnet — if they add TEE, the differentiation window closes.</div>
+      <div class="risk-mitigation">→ Mitigate: hackathon submission is now. The on-chain attestation trail is live evidence. Speed is the primary moat right now.</div>
+    </div>
+    <div class="risk-item">
+      <div class="risk-category">Execution</div>
+      <div class="risk-sev sev-medium">Medium</div>
+      <div class="risk-desc">Keyword-matching inference is trivially falsifiable by judges. "TEE-verified inference" claim is misleading while using keyword matching. The demo narrative depends on the inference looking smart.</div>
+      <div class="risk-mitigation">→ Mitigate: Rename to "TEE-attested memory" until real LLM is integrated. The memory chain model is the real story — inference is secondary to the attestation trail.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Pivot vs Persist -->
+<div class="section">
+  <div class="section-label">Pivot vs. Persist</div>
+  <div class="card">
+    <div style="font-size:0.88rem;color:var(--text);margin-bottom:12px">
+      <strong style="color:var(--green)">Persist.</strong> All 4 applicable go criteria met. No disqualifying No-Go criteria. The new P0 is fixable in 1 line of Rust. The oracle wallet issue is fixable in the oracle startup logic. Neither changes the fundamental product direction.
+    </div>
+    <div style="font-size:0.88rem;color:var(--muted)">
+      <strong>Pivot triggers (watch for these):</strong><br/>
+      (a) Clude or Lucid-L2 ships TEE-attested memory with oracle settlement → pivot to "integrate with Phala as the oracle layer"<br/>
+      (b) 3+ target users say "we don't care about verification, we just want memory" → pivot to simpler memory layer with attestation as a paid tier<br/>
+      (c) Hackathon submission underperforms → pivot to narrower angle (arena leaderboard, agent registry)
+    </div>
+  </div>
+</div>
+
+<!-- Next Steps -->
+<div class="section">
+  <div class="section-label">Next Steps (v2 — MVP complete, fix and ship)</div>
+  <div class="card">
+
+    <div class="step step-p0">
+      <div class="step-num" style="background: var(--red)">!</div>
+      <div class="step-text">
+        <strong>FIX P0: Add authority check to reset_config</strong> — This is a 1-line Rust fix. No business logic changes. The <code>ResetConfig</code> struct already has <code>authority: Signer</code> — just add <code>require_keys_eq!(ctx.accounts.authority.key(), config.authority, ErrorCode::UnauthorizedOracle)</code> at the top of the handler. Ship this before any demo.
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-text">
+        <strong>Fix oracle wallet auth</strong> — On startup, oracle reads <code>Config.oracle</code> from Solana via <code>getAccountInfo</code> and asserts it matches the keypair loaded from <code>ORACLE_WALLET</code>. Without this, the oracle cannot post inference results to the blockchain.
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-text">
+        <strong>Rename the inference claim</strong> — "TEE-verified inference" while using keyword matching is misleading. Rename to "TEE-attested memory" for the hackathon demo. The memory chain model with SHA-256 hashing + on-chain attestation is the honest, impressive story. Inference quality is a roadmap item.
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-text">
+        <strong>Wire up inference fee</strong> — Add <code>inference_fee: u64</code> to <code>Config</code> or document the 0.01 SOL fixed fee in the protocol spec. The current hardcode makes the treasury parameter in the frontend unnecessary complexity.
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-text">
+        <strong>Submit to hackathon</strong> — Use <code>/submit-to-hackathon</code> skill. Hackathon window is now. The on-chain attestation trail + arena demo is a compelling story even with keyword-matching inference. Judges can verify every claim directly on Solana.
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-text">
+        <strong>Plan real LLM inference (post-hackathon)</strong> — OpenAI or Anthropic API call inside the oracle, replacing <code>_generate_prediction</code>. This is the product's main technical differentiator. Budget 1 sprint.
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">6</div>
+      <div class="step-text">
+        <strong>5 user conversations</strong> — Talk to solana-agent-kit users and Eliza developers. Ask: "How are you handling agent memory today?" and "Would you pay for verifiable memory?" Document verbatim responses. This is the most important validation step post-MVP.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Phase handoff -->
+<div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:24px;font-size:0.82rem;color:var(--muted)">
+  <strong style="color:var(--text)">Phase handoff:</strong> Validation v2 results written to <code style="background:var(--card);padding:2px 6px;border-radius:4px">.superstack/idea-context.md</code>. Proceed to <strong style="color:var(--red)">fix reset_config P0 immediately</strong>, then <strong style="color:var(--accent)">submit-to-hackathon</strong> → Deploy to Mainnet.
+</div>
+
+<p class="footnote">Validation sprint v2 · agent-memory-protocol · April 16, 2026 · Confidence: 0.78 · Verdict: GO (with P0 fix required)</p>
+
+</body>
+</html>

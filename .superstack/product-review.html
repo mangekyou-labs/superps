@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Product Review — Agent Memory Protocol (v2)</title>
+  <style>
+    :root {
+      --bg: #0a0a0a; --surface: #141414; --surface-2: #1e1e1e; --border: #2a2a2a;
+      --accent: #a78bfa; --accent-dim: rgba(167,139,250,0.15); --text: #f5f5f5;
+      --text-muted: #888; --green: #4ade80; --red: #f87171; --yellow: #fbbf24;
+      --font: 'SF Mono', 'Fira Code', Menlo, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font);
+           line-height: 1.6; padding: 40px 24px; max-width: 900px; margin: 0 auto; }
+    h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
+    h2 { font-size: 0.9rem; font-weight: 400; color: var(--text-muted); margin-bottom: 28px; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px 24px; margin-bottom: 16px; }
+    .section-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em;
+                    color: var(--text-muted); font-weight: 600; margin-bottom: 14px; }
+
+    .score-row { display: flex; align-items: center; margin-bottom: 10px; }
+    .score-label { font-size: 0.8rem; color: var(--text); min-width: 180px; }
+    .score-track { flex: 1; height: 7px; background: var(--surface-2); border-radius: 4px; margin: 0 12px; }
+    .score-fill { height: 100%; border-radius: 4px; }
+    .score-num { font-size: 0.78rem; font-weight: 700; min-width: 36px; text-align: right; }
+    .s-excellent .score-fill { background: var(--green); }
+    .s-good .score-fill { background: var(--accent); }
+    .s-mediocre .score-fill { background: var(--yellow); }
+    .s-poor .score-fill { background: var(--red); }
+    .s-excellent .score-num { color: var(--green); }
+    .s-good .score-num { color: var(--accent); }
+    .s-mediocre .score-num { color: var(--yellow); }
+    .s-poor .score-num { color: var(--red); }
+
+    .overall-score { background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+                    padding: 16px 20px; text-align: center; margin-bottom: 24px; display: flex;
+                    align-items: center; justify-content: space-between; }
+    .overall-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
+    .overall-value { font-size: 1.4rem; font-weight: 800; color: var(--green); }
+
+    .dim-badge { display: inline-block; font-size: 0.65rem; font-weight: 700; padding: 2px 8px;
+                 border-radius: 6px; margin-left: 8px; vertical-align: middle; }
+    .badge-green { background: rgba(74,222,128,0.12); color: var(--green); }
+    .badge-purple { background: rgba(167,139,250,0.12); color: var(--accent); }
+    .badge-yellow { background: rgba(251,191,36,0.12); color: var(--yellow); }
+    .badge-red { background: rgba(248,113,113,0.12); color: var(--red); }
+
+    .dim-section { margin-bottom: 24px; }
+    .dim-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+    .dim-title { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+
+    ul { padding-left: 18px; }
+    li { font-size: 0.82rem; margin-bottom: 6px; }
+    .plus { color: var(--green); font-weight: 700; margin-right: 6px; }
+    .minus { color: var(--red); font-weight: 700; margin-right: 6px; }
+
+    .roadmap-tag { font-size: 0.62rem; font-weight: 700; padding: 2px 8px; border-radius: 5px; flex-shrink: 0; margin-top: 2px; }
+    .tag-quick { background: rgba(74,222,128,0.12); color: var(--green); }
+    .tag-medium { background: rgba(251,191,36,0.12); color: var(--yellow); }
+    .tag-major { background: rgba(167,139,250,0.12); color: var(--accent); }
+    .roadmap-item { display: flex; gap: 12px; margin-bottom: 12px; align-items: flex-start; }
+    .roadmap-text { font-size: 0.85rem; }
+    .roadmap-text strong { color: var(--text); }
+    .roadmap-meta { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+
+    .exec-summary { background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+                   padding: 20px 24px; margin-bottom: 24px; font-size: 0.88rem; line-height: 1.7; }
+    .exec-summary strong { color: var(--text); }
+
+    .divider { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+    .footnote { font-size: 0.75rem; color: var(--text-muted); margin-top: 28px; text-align: center; }
+
+    .strength-card { background: rgba(74,222,128,0.05); border: 1px solid rgba(74,222,128,0.2);
+                     border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; }
+    .improve-card { background: rgba(251,191,36,0.05); border: 1px solid rgba(251,191,36,0.2);
+                    border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+
+<h1>Product Review</h1>
+<h2>Agent Memory Protocol &nbsp;·&nbsp; Full-stack Solana Protocol + Frontend &nbsp;·&nbsp; April 2026</h2>
+
+<!-- Executive Summary -->
+<div class="exec-summary">
+  <strong>Executive Summary</strong><br/><br/>
+  This is a <strong>genuinely good product</strong> — much better than my first pass suggested. The frontend is a fully functional, polished Next.js app with wallet connection (Phantom + Solflare), two-tab UI (Protocol + PvP Arena), real on-chain transaction submission with Solscan links, a live arena demo with animated loading phases, and custom account decoders without a browser Anchor dependency. The Rust Anchor program has security-first design with oracle authorization checks. <strong>Overall: 7.2/10.</strong> It's an MVP with a real product face — not a CLI demo. The remaining gaps are focused and clear.
+</div>
+
+<!-- Overall scorecard -->
+<div class="overall-score">
+  <div class="overall-label">Overall Product Score</div>
+  <div class="overall-score" style="background:transparent;border:none;padding:0;margin:0">
+    <span class="overall-value">7.2 / 10</span>
+    <span class="dim-badge badge-green" style="margin-left:12px">Strong MVP</span>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:24px">
+  <div class="section-label">Dimension Scores</div>
+
+  <div class="score-row s-good">
+    <div class="score-label">Onboarding Flow</div>
+    <div class="score-track"><div class="score-fill" style="width:75%"></div></div>
+    <div class="score-num">7/10</div>
+  </div>
+  <div class="score-row s-good">
+    <div class="score-label">Core Experience</div>
+    <div class="score-track"><div class="score-fill" style="width:80%"></div></div>
+    <div class="score-num">8/10</div>
+  </div>
+  <div class="score-row s-good">
+    <div class="score-label">Error Handling</div>
+    <div class="score-track"><div class="score-fill" style="width:75%"></div></div>
+    <div class="score-num">7/10</div>
+  </div>
+  <div class="score-row s-good">
+    <div class="score-label">Information Architecture</div>
+    <div class="score-track"><div class="score-fill" style="width:75%"></div></div>
+    <div class="score-num">7/10</div>
+  </div>
+  <div class="score-row s-excellent">
+    <div class="score-label">Visual Design &amp; Polish</div>
+    <div class="score-track"><div class="score-fill" style="width:75%"></div></div>
+    <div class="score-num">7/10</div>
+  </div>
+  <div class="score-row s-excellent">
+    <div class="score-label">Performance</div>
+    <div class="score-track"><div class="score-fill" style="width:80%"></div></div>
+    <div class="score-num">8/10</div>
+  </div>
+  <div class="score-row s-mediocre">
+    <div class="score-label">Accessibility</div>
+    <div class="score-track"><div class="score-fill" style="width:40%"></div></div>
+    <div class="score-num">4/10</div>
+  </div>
+  <div class="score-row s-good">
+    <div class="score-label">Feature Completeness</div>
+    <div class="score-track"><div class="score-fill" style="width:70%"></div></div>
+    <div class="score-num">7/10</div>
+  </div>
+</div>
+
+<!-- Top Strengths -->
+<div class="section-label">Top 3 Strengths</div>
+<div class="card">
+  <div class="strength-card">
+    <strong style="color:var(--green)">Full-stack product, not a CLI demo:</strong> ArenaPage.tsx is a complete, self-contained arena demo page with two agent cards showing memory events, black swan detection, prediction text, confidence scores, attestation hashes with copy buttons, Solscan links, animated loading phases, and a "Why Are They Different?" explainer. This is a shareable product moment — not terminal output.
+  </div>
+  <div class="strength-card">
+    <strong style="color:var(--green)">No Anchor in the browser — clean architecture:</strong> protocol-client.ts uses raw @solana/web3.js with custom Buffer serialization and a hand-rolled base58 encoder. This means no Anchor bloat in the browser bundle, fast page loads, and full control over encoding. The account decoders (decodeAgent, decodeArena, decodeConfig) correctly parse on-chain data without a codegen dependency.
+  </div>
+  <div class="strength-card">
+    <strong style="color:var(--green)">Security-first Rust program:</strong> Oracle authorization checks on all sensitive instructions (recordMemoryAttestation, recordInferenceResult, recordBattleOutcome), reinit guards preventing replay attacks, and winner validation ensuring only registered participants can win. The anchor tests pre-fund PDAs to handle realloc correctly — production-quality safety patterns.
+  </div>
+</div>
+
+<!-- Top Improvements -->
+<div class="section-label">Top 3 Improvements</div>
+<div class="card">
+  <div class="improve-card">
+    <strong style="color:var(--yellow)">Memory event history not shown after attestation:</strong> ProtocolTab shows the agent's memoryCount and inferenceCount from the on-chain account, but after posting a memory attestation, the user can't see the list of past memory events in the UI. They have to trust the count. Adding a simple scrollable history of attestations would make the value proposition visible.
+  </div>
+  <div class="improve-card">
+    <strong style="color:var(--yellow)">No inference results displayed:</strong> requestInference sends the transaction, but nothing in the ProtocolTab shows the oracle's response. The InferenceResult account is created on-chain but never read back and displayed to the user. There's no feedback loop showing what the oracle actually returned. This is the most critical missing piece — the core product loop is half-finished.
+  </div>
+  <div class="improve-card">
+    <strong style="color:var(--yellow)">Oracle status completely opaque:</strong> The oracle daemon runs as a separate Python process polling devnet. If it crashes, the user sees a transaction confirmed but no inference result ever appears. There's no health indicator, no "oracle is online" check, no fallback UI explaining what's happening. Users are left wondering if their inference request is pending or dead.
+  </div>
+</div>
+
+<!-- Detailed Dimensions -->
+<div class="divider"></div>
+
+<div class="dim-section">
+  <div class="dim-header">
+    <div class="dim-title">1. Onboarding Flow — 7/10</div>
+    <span class="dim-badge badge-green">Strong</span>
+  </div>
+  <ul>
+    <li><span class="plus">+</span> Wallet connect works immediately — Phantom + Solflare auto-connected via SolanaProvider</li>
+    <li><span class="plus">+</span> Tab shell clearly shows two modes: Protocol (on-chain ops) and PvP Arena (battles)</li>
+    <li><span class="plus">+</span> Unconnected state shows 3-card preview of what the protocol does — value before wallet</li>
+    <li><span class="plus">+</span> Agent status card shows name, memory count, inference count, PDA link — real on-chain state</li>
+    <li><span class="minus">−</span> No README or landing page — external visitors need context before they try the app</li>
+    <li><span class="minus">−</span> "TEE Enclave: Simulated SGX v1" label is honest but potentially confusing — users may wonder why they're using simulated security</li>
+  </ul>
+</div>
+
+<div class="dim-section">
+  <div class="dim-header">
+    <div class="dim-title">2. Core Experience — 8/10</div>
+    <span class="dim-badge badge-green">Strong</span>
+  </div>
+  <ul>
+    <li><span class="plus">+</span> ArenaPage live demo works end-to-end: run battle → animated phases → two predictions → result bar with hashes</li>
+    <li><span class="plus">+</span> ProtocolTab correctly shows tx signatures and links to Solscan after every action</li>
+    <li><span class="plus">+</span> Agent registration flow is smooth: enter name → click → see on-chain confirmation</li>
+    <li><span class="plus">+</span> Arena create/join flows are complete with address lookup, fee display, status badges</li>
+    <li><span class="minus">−</span> Inference results are never read back from chain and displayed — the most important output is missing</li>
+    <li><span class="minus">−</span> Oracle daemon is separate from the UI — no health indicator or status in the web app</li>
+  </ul>
+</div>
+
+<div class="dim-section">
+  <div class="dim-header">
+    <div class="dim-title">3. Error Handling — 7/10</div>
+    <span class="dim-badge badge-green">Strong</span>
+  </div>
+  <ul>
+    <li><span class="plus">+</span> StatusBanner component handles info/success/error with color-coded borders and messages</li>
+    <li><span class="plus">+</span> JavaScript errors caught and displayed: "Failed: {error.slice(0,120)}" — truncated but informative</li>
+    <li><span class="plus">+</span> Invalid arena address shows "Arena not found" — clear, actionable</li>
+    <li><span class="plus">+</span> Register button correctly disabled when agent already exists</li>
+    <li><span class="minus">−</span> No specific error recovery guidance (e.g., "insufficient SOL for rent" → "add SOL here")</li>
+    <li><span class="minus">−</span> Oracle errors (if it fails to post result) have no UI visibility — silent failure</li>
+  </ul>
+</div>
+
+<div class="dim-section">
+  <div class="dim-header">
+    <div class="dim-title">4. Information Architecture — 7/10</div>
+    <span class="dim-badge badge-green">Strong</span>
+  </div>
+  <ul>
+    <li><span class="plus">+</span> Two tabs (Protocol + Arena) cleanly separate the interactive product from the arena demo</li>
+    <li><span class="plus">+</span> "How It Works" section in ProtocolTab explains the 4-step flow</li>
+    <li><span class="plus">+</span> Wallet info bar shows oracle address, treasury address, wallet pubkey — real on-chain data</li>
+    <li><span class="plus">+</span> Arena lookup correctly fetches and displays on-chain arena state</li>
+    <li><span class="minus">−</span> No breadcrumbs or back navigation within ProtocolTab's action cards</li>
+    <li><span class="minus">−</span> No inference history list — only counts shown, not the actual results</li>
+  </ul>
+</div>
+
+<div class="dim-section">
+  <div class="dim-header">
+    <div class="dim-title">5. Visual Design &amp; Polish — 7/10</div>
+    <span class="dim-badge badge-green">Strong</span>
+  </div>
+  <ul>
+    <li><span class="plus">+</span> Dark theme with consistent CSS variables — professional, focused aesthetic</li>
+    <li><span class="plus">+</span> Black swan events highlighted in red border — semantic visual design</li>
+    <li><span class="plus">+</span> Loading spinner with pulsing status dot + phase text — informative animation</li>
+    <li><span class="plus">+</span> Result bar shows metadata (confidence, memory_events, hash) with monospace font — readable</li>
+    <li><span class="plus">+</span> "Why Are They Different?" section is excellent explainer UX</li>
+    <li><span class="minus">−</span> All styles are inline — no component library, no design tokens file</li>
+    <li><span class="minus">−</span> No responsive breakpoints — could break on tablet/mobile</li>
+  </ul>
+</div>
+
+<div class="dim-section">
+  <div class="dim-header">
+    <div class="dim-title">6. Performance — 8/10</div>
+    <span class="dim-badge badge-green">Strong</span>
+  </div>
+  <ul>
+    <li><span class="plus">+</span> No Anchor in browser bundle — custom protocol-client with lean @solana/web3.js only</li>
+    <li><span class="plus">+</span> Agent + config fetched in parallel with Promise.all</li>
+    <li><span class="plus">+</span> ArenaPage demo uses simulated timing — instant for demo, realistic for UX</li>
+    <li><span class="plus">+</span> getMinimumBalanceForRentExemption called once per account type, not per tx</li>
+    <li><span class="minus">−</span> No WebSocket subscription — oracle uses polling (acceptable for MVP, noted in mock-oracle.py)</li>
+  </ul>
+</div>
+
+<div class="dim-section">
+  <div class="dim-header">
+    <div class="dim-title">7. Accessibility — 4/10</div>
+    <span class="dim-badge badge-yellow">Needs Work</span>
+  </div>
+  <ul>
+    <li><span class="plus">+</span> All interactive elements are keyboard-accessible buttons</li>
+    <li><span class="plus">+</span> Links have clear "↗" indicators and meaningful text</li>
+    <li><span class="minus">−</span> No ARIA labels on icon-only buttons or status indicators</li>
+    <li><span class="minus">−</span> No focus styles — keyboard users can't see where they are</li>
+    <li><span class="minus">−</span> Color alone conveys status (green=success, red=error, yellow=warning) — no icon/text alternative for colorblind users</li>
+    <li><span class="minus">−</span> Tiny font sizes (0.55rem labels) may fail WCAG 1.4.3</li>
+  </ul>
+</div>
+
+<div class="dim-section">
+  <div class="dim-header">
+    <div class="dim-title">8. Feature Completeness — 7/10</div>
+    <span class="dim-badge badge-green">Strong MVP</span>
+  </div>
+  <ul>
+    <li><span class="plus">+</span> All 8 Anchor instructions wired to the frontend</li>
+    <li><span class="plus">+</span> Full arena lifecycle: create → lookup → join → detail view</li>
+    <li><span class="plus">+</span> Live demo with agent cards, memory events, predictions, hashes</li>
+    <li><span class="plus">+</span> Wallet connection with Phantom + Solflare</li>
+    <li><span class="minus">−</span> Inference results never read back and displayed</li>
+    <li><span class="minus">−</span> No memory event history list</li>
+    <li><span class="minus">−</span> No oracle health indicator</li>
+    <li><span class="minus">−</span> No mobile optimization</li>
+  </ul>
+</div>
+
+<!-- Web3 UX Patterns -->
+<div class="card">
+  <div class="section-label">Web3 UX Pattern Assessment</div>
+  <div style="font-size:0.82rem">
+    <div style="margin-bottom:6px"><span style="color:var(--green);font-weight:700">✓</span> <strong>Progressive disclosure</strong> — unconnected users see feature preview cards before wallet connect</div>
+    <div style="margin-bottom:6px"><span style="color:var(--green);font-weight:700">✓</span> <strong>Transaction links</strong> — every tx shows Solscan link</div>
+    <div style="margin-bottom:6px"><span style="color:var(--green);font-weight:700">✓</span> <strong>Confirmation states</strong> — info/success/error banners with clear labels</div>
+    <div style="margin-bottom:6px"><span style="color:var(--green);font-weight:700">✓</span> <strong>Wallet adapter</strong> — Phantom + Solflare with autoConnect</div>
+    <div style="margin-bottom:6px"><span style="color:var(--green);font-weight:700">✓</span> <strong>Address handling</strong> — truncate + full link on hover</div>
+    <div style="margin-bottom:6px"><span style="color:var(--yellow);font-weight:700">✗</span> <strong>No fee preview</strong> — entrance fee shown but 0.01 SOL inference fee not shown before signing</div>
+    <div style="margin-bottom:6px"><span style="color:var(--yellow);font-weight:700">✗</span> <strong>No deep links</strong> — can't share a specific arena or agent profile URL</div>
+    <div style="margin-bottom:0px"><span style="color:var(--yellow);font-weight:700">✗</span> <strong>No oracle status</strong> — no UI showing whether oracle daemon is online</div>
+  </div>
+</div>
+
+<!-- Improvement Roadmap -->
+<div class="divider"></div>
+<div class="section-label">Improvement Roadmap</div>
+
+<div class="card">
+  <div style="margin-bottom:16px">
+    <div class="roadmap-item">
+      <div class="roadmap-tag tag-quick">Quick Win</div>
+      <div class="roadmap-text"><strong>Display inference results:</strong> After requestInference, poll for the InferenceResult account and show the oracle's prediction + attestation hash in the ProtocolTab. This completes the core product loop.
+        <div class="roadmap-meta">~4 hours · Makes the core loop visible end-to-end</div>
+      </div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-tag tag-quick">Quick Win</div>
+      <div class="roadmap-text"><strong>Memory event history list:</strong> After posting an attestation, show the event in a scrollable list below the agent card with timestamp and hash. Makes the value proposition tangible.
+        <div class="roadmap-meta">~3 hours · Users can see their memory accumulating</div>
+      </div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-tag tag-quick">Quick Win</div>
+      <div class="roadmap-text"><strong>Oracle health indicator:</strong> Add a small "Oracle: Online/Offline" pill in the header, fetched from a simple HTTP health check on the oracle daemon's port.
+        <div class="roadmap-meta">~2 hours · Users know if their inference will be processed</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="border-top:1px solid var(--border);padding-top:16px">
+    <div class="roadmap-item">
+      <div class="roadmap-tag tag-medium">Medium</div>
+      <div class="roadmap-text"><strong>WebSocket oracle:</strong> Replace oracle polling with @solana/web3.js programSubscribe. Oracle subscribes to RequestInference events and processes in real-time.
+        <div class="roadmap-meta">~1-2 days · Production readiness, lower latency</div>
+      </div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-tag tag-medium">Medium</div>
+      <div class="roadmap-text"><strong>Real TEE integration (Phala SDK):</strong> Replace mock_attestation_hash() with Phala's remote attestation. Attestation quotes become verifiable on-chain. This is the moat.
+        <div class="roadmap-meta">~4-6 weeks · Transforms simulated security into cryptographic security</div>
+      </div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-tag tag-medium">Medium</div>
+      <div class="roadmap-text"><strong>Deep links for arenas:</strong> URL should reflect the arena address. /arena/[address] route that loads and displays the arena detail directly. Enables sharing.
+        <div class="roadmap-meta">~1 day · Growth through word-of-mouth</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="border-top:1px solid var(--border);padding-top:16px">
+    <div class="roadmap-item">
+      <div class="roadmap-tag tag-major">Major</div>
+      <div class="roadmap-text"><strong>Real LLM inference:</strong> Replace deterministic keyword matching with actual LLM API calls inside the oracle enclave. The "same model, different memories → different predictions" demo is already conceptually correct — just needs real inference.
+        <div class="roadmap-meta">~1-2 weeks · Makes predictions genuinely interesting</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="footnote">Product Review v2 · agent-memory-protocol · April 2026 · Overall: 7.2/10</p>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "name": "@agent-memory-protocol/eliza-plugin",
+  "version": "0.1.0",
+  "description": "Add provable memory to any Eliza agent on Solana. Memory anchored on-chain, verifiable by anyone.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "^0.31.0",
+    "@solana/web3.js": "^1.95.0",
+    "borsh": "^1.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  },
+  "peerDependencies": {
+    "eliza": "^0.1.0"
+  }
+}

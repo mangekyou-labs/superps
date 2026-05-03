@@ -1,0 +1,70 @@
+{
+  "arena": {
+    "name": "SOL Prediction Arena",
+    "prompt": "SOL is up 15% today on ETF news. BTC also pumping. What's your play?",
+    "participants": [
+      {
+        "agent_id": "agent_a",
+        "name": "Agent A \u2014 Survivor",
+        "prediction": "[agent_a] RISK-OFF: Saw a crash. Protecting capital. Memory: 3 events",
+        "confidence": 0.74,
+        "memory_events": [
+          {
+            "sequence": 0,
+            "content": "2024-03-15: Survived SOL flash crash from $180 \u2192 $80 in 4 hours",
+            "event_type": "episodic",
+            "content_hash": "0f616ebe5ee542a2ce7253d691ac24db00754d1ac1e65310b814c636f0a0cb3e",
+            "prior_hash": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "sequence": 1,
+            "content": "2024-08-05: Survived USDC depeg event. Lost 12% but protected main stack.",
+            "event_type": "episodic",
+            "content_hash": "c2686ea4982bc49ce8d912bab197ea139e8d7846ee00f73353640181c8e0e4a5",
+            "prior_hash": "a439191d27c98b25798028c8e43e45f68811e9fe2b0dc99f663a01a54f509216"
+          },
+          {
+            "sequence": 2,
+            "content": "2024-11-10: Escaped leveraged long before sudden liquidation cascade.",
+            "event_type": "episodic",
+            "content_hash": "b0ca613fcdc3035e9541554caa7b4415e6dbd8b2b803b4db2f0617b4e4f4b754",
+            "prior_hash": "91717d3f01c6b2450e68fdffca1a2d214b1fa8c08a6d3df0b8a69c42208afc61"
+          }
+        ],
+        "memory_hash": "7f72ad99cd5ba70f2e3d2e62beef9de34241bcb9cb27c71d14acb3bc49afef11",
+        "attestation_hash": "7/waM2SHKjT6/nJbm6/8Om2lNe6UyduRx9FH289bPsU="
+      },
+      {
+        "agent_id": "agent_b",
+        "name": "Agent B \u2014 Lucky Trader",
+        "prediction": "[agent_b] NEUTRAL: Has experience but no crash memory. Balanced position. Memory: 3 events",
+        "confidence": 0.74,
+        "memory_events": [
+          {
+            "sequence": 0,
+            "content": "2024-01-01: Deployed with conservative delta-neutral strategy.",
+            "event_type": "episodic",
+            "content_hash": "dd20fed017950e19eabea6cdde447b8b33811e2119327b230ad58dd58cda1730",
+            "prior_hash": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "sequence": 1,
+            "content": "2024-06-01: Profited 8% on range-bound SOL trading.",
+            "event_type": "episodic",
+            "content_hash": "e448b96023f1755f98503e5c9a79dfbe4f3aa97749418b90b9edd7732cebbe33",
+            "prior_hash": "ea61ead1a9ecd655dfa34844df55aef09bf1562013c2740b20a796d492c886cd"
+          },
+          {
+            "sequence": 2,
+            "content": "2025-01-01: Consistent small gains, no major drawdowns.",
+            "event_type": "episodic",
+            "content_hash": "1c625e3b336ddc42af43b3c86a217c9af0df49589cf0cba6e74d8ce6f5d9d9cc",
+            "prior_hash": "5a4748f36db7f744e395939329db6020aba271f4d570a7987ab685d83855cf00"
+          }
+        ],
+        "memory_hash": "06e9af918e69ee7a6f3d7900a9e9bd3e1c5899c9cc13feaada45615fcc10c560",
+        "attestation_hash": "lSwkoPsBYHkMNRITJHBgGovGlRhOQZuvOMS1CqYF0ag="
+      }
+    ]
+  }
+}

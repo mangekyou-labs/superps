@@ -1,0 +1,1460 @@
+.shell {
+  min-height: 100dvh;
+  background:
+    linear-gradient(180deg, #071018 0%, #08111a 100%);
+  color: var(--text);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(138, 165, 185, 0.12);
+  background: rgba(7, 16, 24, 0.92);
+  backdrop-filter: blur(10px);
+}
+
+.brandBlock {
+  min-width: 0;
+}
+
+.brandLine,
+.headerNav,
+.timeframeGroup,
+.tabHeader,
+.tabToolbar,
+.subTabRow,
+.tagRow,
+.sideActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.brandTitle,
+.livePrice,
+.metricValue,
+.sideValue {
+  font-family: "IBM Plex Mono", "SF Mono", monospace;
+}
+
+.brandTitle {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.symbolPill,
+.statusCluster,
+.liveChip,
+.liveChipButton,
+.navLink,
+.primaryAction,
+.secondaryAction,
+.rangeButton,
+.tabButton,
+.toolButton,
+.filterButton,
+.secondaryButton,
+.kindTag,
+.tag {
+  min-height: 40px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.symbolPill,
+.statusCluster,
+.liveChip,
+.liveChipButton,
+.navLink,
+.rangeButton,
+.tabButton,
+.toolButton,
+.filterButton,
+.secondaryAction,
+.secondaryButton,
+.tag {
+  padding: 0 12px;
+  border: 1px solid rgba(138, 165, 185, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted);
+}
+
+.liveChange,
+.askTone {
+  color: #ff9a86;
+}
+
+.livePrice,
+.bidTone {
+  color: var(--green);
+}
+
+.symbolPill,
+.statusCluster,
+.subLine,
+.panelHint,
+.metricLabel,
+.logRoute,
+.agentMiniLabel {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.subLine {
+  margin-top: 4px;
+  color: var(--text-muted);
+}
+
+.headerNav {
+  justify-content: flex-end;
+}
+
+.navLink:hover,
+.rangeButton:hover,
+.tabButton:hover,
+.toolButton:hover,
+.filterButton:hover,
+.secondaryAction:hover,
+.liveChipButton:hover,
+.secondaryButton:hover {
+  color: var(--text);
+  border-color: rgba(125, 226, 192, 0.28);
+}
+
+.navLink:focus-visible,
+.primaryAction:focus-visible,
+.secondaryAction:focus-visible,
+.rangeButton:focus-visible,
+.tabButton:focus-visible,
+.toolButton:focus-visible,
+.filterButton:focus-visible,
+.secondaryButton:focus-visible,
+.liveChipButton:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(125, 226, 192, 0.85);
+}
+
+.statusCluster {
+  color: var(--yellow);
+}
+
+.liveChip,
+.liveChipButton {
+  font-size: 0.78rem;
+}
+
+.liveChipButton,
+.rangeButton,
+.tabButton,
+.toolButton,
+.filterButton,
+.secondaryButton {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 10px;
+  padding: 10px;
+}
+
+.mainPanel,
+.sideRail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chartToolbar,
+.tabPanel,
+.sideCard,
+.tabCard {
+  border: 1px solid rgba(138, 165, 185, 0.12);
+  background: rgba(10, 18, 27, 0.92);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+}
+
+.chartToolbar {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  min-height: 530px;
+}
+
+.toolRail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 8px;
+  border-right: 1px solid rgba(138, 165, 185, 0.1);
+}
+
+.toolButton {
+  width: 40px;
+  padding: 0;
+  font-weight: 700;
+}
+
+.chartPanel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.panelTopbar,
+.sideHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(138, 165, 185, 0.1);
+}
+
+.panelMeta {
+  min-width: 0;
+}
+
+.panelTitle {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.panelHint,
+.panelCopy,
+.agentStatus,
+.agentMiniStatus,
+.errorText {
+  color: var(--text-muted);
+}
+
+.panelHint,
+.panelCopy,
+.logSummary,
+.agentStatus,
+.agentMiniStatus {
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.rangeActive,
+.tabActive,
+.filterActive,
+.primaryAction {
+  color: var(--text);
+  border-color: rgba(125, 226, 192, 0.34);
+  background: linear-gradient(180deg, rgba(125, 226, 192, 0.15), rgba(125, 226, 192, 0.06));
+}
+
+.primaryAction {
+  padding: 0 14px;
+}
+
+.secondaryAction,
+.secondaryButton {
+  padding: 0 14px;
+}
+
+.chartSvg {
+  width: 100%;
+  height: auto;
+  display: block;
+  padding: 10px 12px 6px;
+}
+
+.gridLine {
+  stroke: rgba(138, 165, 185, 0.09);
+  stroke-width: 1;
+}
+
+.axisLabel,
+.levelLabel,
+.metricLabel,
+.kindTag,
+.tag {
+  font-family: "IBM Plex Mono", "SF Mono", monospace;
+}
+
+.axisLabel {
+  fill: rgba(138, 165, 185, 0.86);
+  font-size: 11px;
+}
+
+.levelLabel {
+  fill: rgba(237, 246, 251, 0.88);
+  font-size: 11px;
+}
+
+.levelLine {
+  stroke-width: 1.2;
+  stroke-dasharray: 5 5;
+}
+
+.tonebull {
+  color: var(--green);
+  stroke: rgba(142, 240, 176, 0.7);
+}
+
+.tonewarn {
+  color: var(--yellow);
+  stroke: rgba(241, 196, 108, 0.72);
+}
+
+.toneflat {
+  color: #8fb0c8;
+  stroke: rgba(143, 176, 200, 0.62);
+}
+
+.candleUp {
+  fill: rgba(142, 240, 176, 0.9);
+}
+
+.candleDown {
+  fill: rgba(255, 125, 103, 0.88);
+}
+
+.candleWickUp {
+  stroke: rgba(142, 240, 176, 0.78);
+  stroke-width: 2;
+}
+
+.candleWickDown {
+  stroke: rgba(255, 125, 103, 0.76);
+  stroke-width: 2;
+}
+
+.tabPanel {
+  min-height: 240px;
+}
+
+.tabHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px;
+  border-bottom: 1px solid rgba(138, 165, 185, 0.1);
+}
+
+.tabGroupLabel {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  padding: 0 6px;
+  opacity: 0.6;
+}
+
+.tabDivider {
+  flex: 1;
+  height: 1px;
+  background: transparent;
+}
+
+.tabSpacer {
+  flex: 1;
+}
+
+.tabGroupLabel,
+.tabDivider {
+  display: inline-flex;
+  align-items: center;
+}
+
+.tabButton {
+  padding: 0 14px;
+}
+
+.tabBody {
+  padding: 12px;
+}
+
+.tabToolbar {
+  margin-bottom: 10px;
+}
+
+.decisionHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.subTabButton {
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(138, 165, 185, 0.12);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.76rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.subTabButton:hover {
+  color: var(--text);
+  border-color: rgba(125, 226, 192, 0.28);
+}
+
+.subTabButton:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(125, 226, 192, 0.85);
+}
+
+.subTabActive {
+  color: var(--text);
+  border-color: rgba(125, 226, 192, 0.34);
+  background: linear-gradient(180deg, rgba(125, 226, 192, 0.15), rgba(125, 226, 192, 0.06));
+}
+
+.logList,
+.chatLogList,
+.agentList,
+.levelStack,
+.compactRows,
+.agentMiniList,
+.checkRow,
+.stateStack,
+.traceList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.logRow,
+.levelRow,
+.agentRow,
+.metricBlock,
+.sideMetric,
+.bookSide,
+.tabCard {
+  border-radius: 10px;
+}
+
+.rowCommit   { border-left: 3px solid rgba(240, 192, 64, 0.7); }
+.rowReveal   { border-left: 3px solid rgba(192, 128, 224, 0.7); }
+.rowApproved { border-left: 3px solid rgba(125, 226, 192, 0.7); }
+.rowVetoed   { border-left: 3px solid rgba(224, 96, 96, 0.7); }
+.rowRevision { border-left: 3px solid rgba(108, 150, 255, 0.7); }
+
+.logRow,
+.agentRow,
+.metricBlock,
+.sideMetric,
+.bookSide,
+.chatRow,
+.traceRow {
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(138, 165, 185, 0.08);
+}
+
+.logTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.kindTag {
+  min-height: 28px;
+  padding: 0 8px;
+  font-size: 0.68rem;
+  color: var(--accent);
+  background: rgba(125, 226, 192, 0.12);
+  border: 1px solid rgba(125, 226, 192, 0.18);
+}
+
+.stateTag {
+  min-height: 28px;
+  padding: 0 8px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-radius: 8px;
+  border: 1px solid transparent;
+}
+
+.state_commit { color: #f0c040; background: rgba(240, 192, 64, 0.1); border-color: rgba(240, 192, 64, 0.2); }
+.state_reveal { color: #7de2c0; background: rgba(125, 226, 192, 0.1); border-color: rgba(125, 226, 192, 0.2); }
+.state_approved { color: #7de2c0; background: rgba(125, 226, 192, 0.12); border-color: rgba(125, 226, 192, 0.25); }
+.state_vetoed { color: #e06060; background: rgba(224, 96, 96, 0.1); border-color: rgba(224, 96, 96, 0.2); }
+.state_revision { color: #c080e0; background: rgba(192, 128, 224, 0.1); border-color: rgba(192, 128, 224, 0.2); }
+
+.commitRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 0.7rem;
+  font-family: "IBM Plex Mono", "SF Mono", monospace;
+}
+
+.commitLabel {
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.62rem;
+  flex-shrink: 0;
+}
+
+.commitHash {
+  color: rgba(125, 226, 192, 0.7);
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+}
+
+.logSummary {
+  margin-top: 8px;
+}
+
+.traceButton {
+  margin-top: 8px;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(138, 165, 185, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.76rem;
+  cursor: pointer;
+  justify-content: flex-start;
+  display: inline-flex;
+  align-items: center;
+}
+
+.traceButton:hover {
+  color: var(--text);
+  border-color: rgba(125, 226, 192, 0.28);
+}
+
+.traceButton:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(125, 226, 192, 0.85);
+}
+
+.traceRow {
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.018);
+}
+
+.traceMeta,
+.chatMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.traceTime,
+.chatTime,
+.chatArrow,
+.chatTarget {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-family: "IBM Plex Mono", "SF Mono", monospace;
+}
+
+.traceBody,
+.chatBody {
+  margin-top: 8px;
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.chatDecisionLink {
+  margin-top: 8px;
+  min-height: 28px;
+  padding: 0 8px;
+  width: fit-content;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  border: 1px solid rgba(138, 165, 185, 0.1);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.tag {
+  min-height: 28px;
+  padding: 0 8px;
+  font-size: 0.7rem;
+}
+
+.tabSplit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tabCard {
+  padding: 12px;
+}
+
+.tabTitle {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.metricBlock,
+.sideMetric {
+  min-width: 0;
+}
+
+.metricLabel {
+  color: var(--text-muted);
+}
+
+.metricValue {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.9rem;
+  word-break: break-word;
+}
+
+.bookColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bookSide {
+  padding-top: 8px;
+}
+
+.bookRow,
+.compactRow,
+.agentMiniRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: "IBM Plex Mono", "SF Mono", monospace;
+  font-size: 0.82rem;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(138, 165, 185, 0.08);
+}
+
+.bookRow:last-child,
+.compactRow:last-child,
+.agentMiniRow:last-child {
+  border-bottom: 0;
+}
+
+.checkItem {
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(138, 165, 185, 0.08);
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+
+.levelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid rgba(138, 165, 185, 0.08);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.sideCard {
+  padding: 0 0 10px;
+}
+
+.agentChatWrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: 460px;
+}
+
+.agentChatList {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chatLine {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.chatAvatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-family: "IBM Plex Mono", monospace;
+}
+
+.chatBubbleWrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.chatBubbleMeta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.chatBubbleName {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-family: "IBM Plex Mono", monospace;
+}
+
+.chatBubbleTime {
+  font-size: 0.62rem;
+  color: rgba(138, 165, 185, 0.4);
+  font-family: "IBM Plex Mono", monospace;
+}
+
+.chatBubble {
+  border: 1px solid;
+  border-radius: 12px;
+  border-bottom-left-radius: 4px;
+  padding: 8px 12px;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chatBubbleText {
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: rgba(237, 246, 251, 0.9);
+  white-space: pre-wrap;
+}
+
+.chatVerifyLink {
+  font-size: 0.65rem;
+  color: rgba(125, 226, 192, 0.7);
+  text-decoration: none;
+  font-family: "IBM Plex Mono", monospace;
+  width: fit-content;
+  padding: 1px 6px;
+  border: 1px solid rgba(125, 226, 192, 0.25);
+  border-radius: 4px;
+}
+.chatVerifyLink:hover {
+  color: #7de2c0;
+  border-color: rgba(125, 226, 192, 0.5);
+}
+
+.agentBubbleTyping { opacity: 0.7; }
+
+.typingDots {
+  display: flex;
+  gap: 4px;
+  padding: 2px 0;
+}
+
+.typingDots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(125, 226, 192, 0.5);
+  animation: dotBounce 1.2s ease-in-out infinite;
+}
+
+.typingDots span:nth-child(2) { animation-delay: 0.2s; }
+.typingDots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes dotBounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+  30% { transform: translateY(-6px); opacity: 1; }
+}
+
+/* Admin override panel */
+.adminPanel {
+  flex-shrink: 0;
+  border-top: 1px solid rgba(138, 165, 185, 0.1);
+  padding: 10px 14px;
+  background: rgba(10, 14, 21, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.adminPanelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.adminPanelTitle {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(237, 246, 251, 0.5);
+}
+
+.adminPanelHint {
+  font-size: 0.65rem;
+  color: rgba(138, 165, 185, 0.35);
+}
+
+.adminPanelActions {
+  display: flex;
+  gap: 8px;
+}
+
+.adminBtn {
+  flex: 1;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(138, 165, 185, 0.18);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 150ms ease-out;
+}
+
+.adminBtn:hover {
+  border-color: rgba(241, 196, 108, 0.35);
+  color: #f0c040;
+}
+
+.adminBtnActive {
+  color: #f0c040;
+  border-color: rgba(241, 196, 108, 0.35);
+  background: rgba(241, 196, 108, 0.08);
+}
+
+.adminBtnHalt {
+  border-color: rgba(224, 96, 96, 0.25);
+  color: rgba(224, 96, 96, 0.7);
+}
+.adminBtnHalt:hover {
+  border-color: rgba(224, 96, 96, 0.5);
+  color: #e06060;
+  background: rgba(224, 96, 96, 0.08);
+}
+.adminBtnHalt:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.adminPauseNote {
+  font-size: 0.65rem;
+  color: #f0c040;
+  padding: 4px 8px;
+  background: rgba(241, 196, 108, 0.08);
+  border: 1px solid rgba(241, 196, 108, 0.2);
+  border-radius: 6px;
+}
+
+.adminOverrideNote {
+  font-size: 0.65rem;
+  color: #e06060;
+  padding: 4px 8px;
+  background: rgba(224, 96, 96, 0.08);
+  border: 1px solid rgba(224, 96, 96, 0.2);
+  border-radius: 6px;
+}
+
+.chatRow {
+  border-left: 2px solid rgba(138, 165, 185, 0.12);
+}
+
+.chatAgentPill {
+  min-height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-family: "IBM Plex Mono", "SF Mono", monospace;
+  border: 1px solid transparent;
+}
+
+.chatresearch {
+  color: #9cc0ff;
+  background: rgba(108, 150, 255, 0.14);
+  border-color: rgba(108, 150, 255, 0.18);
+}
+
+.chatrisk {
+  color: #ffd67c;
+  background: rgba(241, 196, 108, 0.14);
+  border-color: rgba(241, 196, 108, 0.18);
+}
+
+.chatexecution {
+  color: #90efc6;
+  background: rgba(125, 226, 192, 0.14);
+  border-color: rgba(125, 226, 192, 0.18);
+}
+
+.chatwallet {
+  color: #ffb7ab;
+  background: rgba(255, 125, 103, 0.14);
+  border-color: rgba(255, 125, 103, 0.18);
+}
+
+.sideMetrics {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  padding: 10px;
+}
+
+.compactRows,
+.agentMiniList {
+  padding: 10px 12px 0;
+}
+
+.sideActions {
+  padding: 12px;
+}
+
+.sideValue {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.agentName {
+  font-size: 0.86rem;
+}
+
+.agentMiniLabel {
+  color: var(--text);
+}
+
+.errorText {
+  font-size: 0.84rem;
+}
+
+.skeletonRow {
+  height: 42px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+  background-size: 200% 100%;
+}
+
+/* Perp trading agent tab */
+.agentRep {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  font-family: "IBM Plex Mono", "SF Mono", monospace;
+}
+
+.marginBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.marginRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(138, 165, 185, 0.06);
+  font-size: 0.8rem;
+}
+
+.marginValue {
+  font-family: "IBM Plex Mono", "SF Mono", monospace;
+  font-size: 0.78rem;
+}
+
+.margin_healthy { color: #7de2c0; }
+.margin_warning { color: #f0c040; }
+.margin_critical { color: #e06060; }
+
+.health_healthy { color: #7de2c0; }
+.health_warning { color: #f0c040; }
+.health_critical { color: #e06060; }
+
+.warnVal { color: #f0c040; }
+.bullVal { color: #7de2c0; }
+.bearVal { color: #e06060; }
+
+.tabSubTitle {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin: 16px 0 8px;
+}
+
+.whaleList,
+.liqList {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.whaleRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.76rem;
+  font-family: "IBM Plex Mono", "SF Mono", monospace;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(138, 165, 185, 0.05);
+}
+
+.whaleSide {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  width: 36px;
+  flex-shrink: 0;
+}
+
+.whaleSize { flex: 1; min-width: 0; }
+.whaleEntry { color: var(--text-muted); font-size: 0.72rem; }
+.whalePnl { width: 70px; text-align: right; flex-shrink: 0; }
+
+.liqRow {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.76rem;
+  font-family: "IBM Plex Mono", "SF Mono", monospace;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(138, 165, 185, 0.05);
+}
+
+.liqLevel { width: 52px; flex-shrink: 0; }
+.liqSide { width: 36px; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.liqCluster { flex: 1; color: var(--text-muted); }
+.liqCount { color: var(--text-muted); font-size: 0.72rem; }
+
+.bullLiq { border-left: 2px solid rgba(125, 226, 192, 0.4); padding-left: 6px; }
+.bearLiq { border-left: 2px solid rgba(224, 96, 96, 0.4); padding-left: 6px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeletonRow {
+    animation: shimmer 1.2s linear infinite;
+  }
+
+  .rangeButton,
+  .tabButton,
+  .navLink,
+  .primaryAction,
+  .secondaryAction,
+  .toolButton,
+  .filterButton,
+  .secondaryButton,
+  .liveChipButton {
+    transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (max-width: 1100px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .sideRail {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .headerNav {
+    justify-content: flex-start;
+  }
+
+  .tabSplit,
+  .fieldGrid,
+  .bookColumns,
+  .sideRail {
+    grid-template-columns: 1fr;
+  }
+
+  .decisionHeader {
+    flex-direction: column;
+  }
+
+  .chartToolbar {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .toolRail {
+    flex-direction: row;
+    border-right: 0;
+    border-bottom: 1px solid rgba(138, 165, 185, 0.1);
+  }
+}
+
+.keyLevelsOverlay {
+  padding: 8px 12px;
+  border-top: 1px solid rgba(138, 165, 185, 0.1);
+  background: rgba(10, 14, 21, 0.6);
+}
+
+.overlayTitle {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.levelBadge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid;
+  font-family: "IBM Plex Mono", "SF Mono", monospace;
+  font-size: 0.75rem;
+}
+
+.levelBadge.tonebull {
+  color: var(--green);
+  border-color: rgba(142, 240, 176, 0.4);
+  background: rgba(142, 240, 176, 0.08);
+}
+
+.levelBadge.tonewarn {
+  color: var(--yellow);
+  border-color: rgba(241, 196, 108, 0.4);
+  background: rgba(241, 196, 108, 0.08);
+}
+
+.levelBadge.toneflat {
+  color: #8fb0c8;
+  border-color: rgba(143, 176, 200, 0.35);
+  background: rgba(143, 176, 200, 0.06);
+}
+
+.logDetail {
+  margin-top: 8px;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: rgba(237, 246, 251, 0.85);
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(138, 165, 185, 0.08);
+  border-radius: 8px;
+}
+
+.sourceSection {
+  margin-top: 10px;
+}
+
+.sourceLabel {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.inferenceBlock {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: rgba(125, 226, 192, 0.04);
+  border: 1px solid rgba(125, 226, 192, 0.12);
+  border-radius: 8px;
+}
+
+.inferenceRow {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.inferenceText {
+  font-size: 0.8rem;
+  color: rgba(237, 246, 251, 0.75);
+  line-height: 1.5;
+}
+
+.hashRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.tradeActions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.btnLong,
+.btnShort,
+.btnClose,
+.btnSecondary {
+  flex: 1;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btnLong {
+  background: rgba(125, 226, 192, 0.15);
+  color: var(--green);
+  border-color: rgba(125, 226, 192, 0.3);
+}
+.btnLong:hover {
+  background: rgba(125, 226, 192, 0.25);
+  border-color: rgba(125, 226, 192, 0.5);
+}
+
+.btnShort {
+  background: rgba(224, 96, 96, 0.12);
+  color: #e06060;
+  border-color: rgba(224, 96, 96, 0.25);
+}
+.btnShort:hover {
+  background: rgba(224, 96, 96, 0.2);
+  border-color: rgba(224, 96, 96, 0.45);
+}
+
+.btnClose {
+  background: rgba(143, 176, 200, 0.1);
+  color: #8fb0c8;
+  border-color: rgba(143, 176, 200, 0.2);
+}
+.btnClose:hover {
+  background: rgba(143, 176, 200, 0.18);
+  border-color: rgba(143, 176, 200, 0.35);
+}
+
+.btnSecondary {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  border-color: rgba(138, 165, 185, 0.18);
+}
+.btnSecondary:hover {
+  color: var(--text);
+  border-color: rgba(125, 226, 192, 0.3);
+}
+
+.explorerLink {
+  font-size: 0.68rem;
+  color: rgba(125, 226, 192, 0.7);
+  text-decoration: none;
+  padding: 1px 6px;
+  border: 1px solid rgba(125, 226, 192, 0.25);
+  border-radius: 4px;
+  background: rgba(125, 226, 192, 0.06);
+  transition: color 150ms, border-color 150ms, background 150ms;
+}
+
+.explorerLink:hover {
+  color: var(--green);
+  border-color: rgba(125, 226, 192, 0.5);
+  background: rgba(125, 226, 192, 0.1);
+}
+
+.levelBadge .levelPrice {
+  font-weight: 600;
+}
+
+/* Agent live status indicators */
+@keyframes agentPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+@keyframes spinDot {
+  to { transform: rotate(360deg); }
+}
+
+.agentRoleText {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+.agentInfo {
+  min-width: 0;
+  flex: 1;
+}
+
+.agentStatusBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  max-width: 200px;
+}
+
+.agentStatusText {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  text-align: right;
+  line-height: 1.4;
+}
+
+.agentInfCount {
+  font-size: 0.65rem;
+  font-family: "IBM Plex Mono", "SF Mono", monospace;
+  color: rgba(125, 226, 192, 0.5);
+  background: rgba(125, 226, 192, 0.06);
+  border: 1px solid rgba(125, 226, 192, 0.15);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+.phaseBadge {
+  font-size: 0.6rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(125, 226, 192, 0.08);
+  color: rgba(125, 226, 192, 0.6);
+  border: 1px solid rgba(125, 226, 192, 0.15);
+}
+
+.uniperpBlock {
+  margin-top: 16px;
+  padding: 10px 12px;
+  background: rgba(125, 226, 192, 0.04);
+  border: 1px solid rgba(125, 226, 192, 0.12);
+  border-radius: 8px;
+}
+
+.uniperpLabel {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(125, 226, 192, 0.5);
+  margin-bottom: 8px;
+}
+
+.agentLiveDot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dotIdle    { background: rgba(143, 176, 200, 0.5); }
+.dotWaiting { background: var(--yellow); animation: agentPulse 1.4s ease-in-out infinite; }
+.dotCommit  { background: var(--accent); animation: agentPulse 0.8s ease-in-out infinite; }
+.dotReveal  { background: #c080e0; animation: agentPulse 0.6s ease-in-out infinite; }
+.dotApproved { background: var(--green); }
+.dotVetoed  { background: #e06060; }
+.dotError   { background: #e06060; animation: agentPulse 0.5s ease-in-out infinite; }
+
+.agentStatusRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.statusSpinner {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid rgba(143, 176, 200, 0.2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spinDot 0.8s linear infinite;
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.agentActivityBar {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  border-radius: 2px;
+  animation: shimmer 1.2s ease-in-out infinite;
+  margin-top: 4px;
+}
